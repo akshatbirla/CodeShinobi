@@ -177,10 +177,7 @@ export function App() {
   );
 
   const handleToggleTask = useCallback(
-    (id: string, e: MouseEvent<HTMLElement>) => {
-      const clickX = e.clientX;
-      const clickY = e.clientY;
-
+    (id: string, _e: MouseEvent<HTMLElement>) => {
       setState((prev) => {
         const prevSet = new Set(prev.completedIds);
         const wasCompleted = prevSet.has(id);
@@ -220,11 +217,6 @@ export function App() {
             setLastXpGain((cur) => (cur?.id === nowId ? null : cur));
           }, 950);
 
-          setSlashBurst({ id: nowId, x: clickX, y: clickY });
-          window.setTimeout(() => {
-            setSlashBurst((cur) => (cur?.id === nowId ? null : cur));
-          }, 600);
-
           if (nextStats.level > prevStats.level) {
             setBarFlashing(true);
             window.setTimeout(() => setBarFlashing(false), 600);
@@ -232,9 +224,6 @@ export function App() {
             window.setTimeout(() => setCharacterPose('idle'), 1050);
             setLevelUpLevel(nextStats.level);
             window.setTimeout(() => setLevelUpLevel(null), 2600);
-          } else {
-            setCharacterPose('nod');
-            window.setTimeout(() => setCharacterPose('idle'), 520);
           }
         }
 

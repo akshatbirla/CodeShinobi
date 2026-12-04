@@ -43,21 +43,15 @@ function AnimatedCheckbox({
       onClick={onClick}
       aria-label={label}
       aria-pressed={checked}
-      className={`flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border transition active:scale-90 ${
+      className={`flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border ${
         checked
-          ? 'border-amber-400 bg-gradient-to-br from-red-700 to-amber-500 shadow-[0_0_10px_rgba(245,197,66,0.45)]'
+          ? 'border-amber-400 bg-gradient-to-br from-red-700 to-amber-500 shadow-[0_0_8px_rgba(245,197,66,0.35)]'
           : 'border-zinc-600 bg-black/60 hover:border-amber-400/70'
       }`}
     >
       {checked && (
         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-white" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-          <path
-            d="M5 13l4 4L19 7"
-            style={{
-              strokeDasharray: 24,
-              animation: 'checkDraw 0.3s ease-out forwards',
-            }}
-          />
+          <path d="M5 13l4 4L19 7" />
         </svg>
       )}
     </button>
