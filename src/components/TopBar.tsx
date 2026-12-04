@@ -48,8 +48,8 @@ export function TopBar({
           </div>
         </div>
 
-        {/* Middle: EXP Orb + XP Bar + Level */}
-        <div className="flex max-w-md flex-1 items-center gap-2.5 sm:gap-3">
+        {/* Middle: EXP Orb + XP Bar + Level (Desktop only; mobile shows dedicated XP bar above avatar) */}
+        <div className="hidden max-w-md flex-1 items-center gap-2.5 sm:gap-3 lg:flex">
           <div className="relative shrink-0">
             <img
               key={lastXpGain?.id ?? 'idle'}

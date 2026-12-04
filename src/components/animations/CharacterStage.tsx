@@ -20,7 +20,7 @@ export function CharacterStage({
         : '';
 
   return (
-    <section className="glass-panel relative flex h-full min-h-[380px] flex-col items-center justify-between overflow-hidden rounded-2xl p-4 sm:p-5">
+    <section className="glass-panel relative flex h-full min-h-0 flex-col items-center justify-between overflow-hidden rounded-2xl p-4 sm:p-5">
       {/* Generated Dark Anime Background inside Avatar Panel */}
       <div
         aria-hidden="true"
@@ -65,7 +65,7 @@ export function CharacterStage({
 
       {/* Large Anime Character */}
       <div className="relative z-10 flex min-h-0 w-full flex-1 items-end justify-center pt-2">
-        <div className={`animate-char-float relative h-[320px] sm:h-[380px] lg:h-full lg:max-h-[540px] ${poseClass}`}>
+        <div className={`animate-char-float relative h-full max-h-[540px] ${poseClass}`}>
           <div className="animate-char-breathe h-full">
             <div className="animate-char-wind relative h-full">
               <img

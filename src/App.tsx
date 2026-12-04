@@ -3,14 +3,23 @@ import { AnimeBackground } from './components/animations/AnimeBackground';
 import { CharacterStage } from './components/animations/CharacterStage';
 import { KatanaSlashOverlay, type SlashBurst } from './components/animations/KatanaSlashOverlay';
 import { FloatingDock } from './components/FloatingDock';
+import { MobileLeftDock } from './components/MobileLeftDock';
 import { PasswordGate } from './components/PasswordGate';
-import { ProblemsPopup, SettingsPopup, VideosPopup } from './components/Popups';
-import { ProgressAndStreak } from './components/ProgressAndStreak';
+import { MobilePanelPopup, ProblemsPopup, SettingsPopup, VideosPopup } from './components/Popups';
+import { DailyStreakCard, ProgressAndStreak, ProgressRingsCard } from './components/ProgressAndStreak';
 import { QuestBoard } from './components/QuestBoard';
+import { ShinyText } from './components/reactbits/ShinyText';
 import { SplashCursor } from './components/reactbits/SplashCursor';
 import { TopBar } from './components/TopBar';
 import type { AnimationSettings, TrackerState } from './types/tracker';
-import { computeStats, computeStreak, getLocalDateStr, getTaskXp } from './utils/xp';
+import {
+  computeStats,
+  computeStreak,
+  getLocalDateStr,
+  getTaskXp,
+  MAX_LEVEL,
+  MAX_TOTAL_XP,
+} from './utils/xp';
 
 const DEFAULT_SETTINGS: AnimationSettings = {
   animationSpeed: 'normal',
@@ -39,9 +48,10 @@ export function App() {
   const [videosOpen, setVideosOpen] = useState(false);
   const [problemsOpen, setProblemsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<'quest' | 'progress' | 'streak' | null>(null);
 
   // Animation states
-  const [slashBurst, setSlashBurst] = useState<SlashBurst | null>(null);
+  const [slashBurst] = useState<SlashBurst | null>(null);
   const [lastXpGain, setLastXpGain] = useState<{ id: number; amount: number } | null>(null);
   const [levelUpLevel, setLevelUpLevel] = useState<number | null>(null);
   const [characterPose, setCharacterPose] = useState<'idle' | 'nod' | 'celebrate'>('idle');
@@ -249,8 +259,8 @@ export function App() {
     <div
       className={
         state.settings.reduceMotion
-          ? 'reduce-motion min-h-screen lg:h-screen lg:overflow-hidden'
-          : 'min-h-screen lg:h-screen lg:overflow-hidden'
+          ? 'reduce-motion h-[100dvh] overflow-hidden lg:h-screen'
+          : 'h-[100dvh] overflow-hidden lg:h-screen'
       }
     >
       <AnimeBackground
@@ -260,7 +270,7 @@ export function App() {
       <SplashCursor disabled={state.settings.reduceMotion} />
 
       {!authChecked ? (
-        <div className="relative z-10 flex min-h-screen items-center justify-center">
+        <div className="relative z-10 flex h-full items-center justify-center">
           <img
             src="/images/exp-orb.png"
             alt="Loading"
@@ -270,7 +280,7 @@ export function App() {
       ) : !authenticated ? (
         <PasswordGate hasPassword={hasPassword} onUnlock={handleUnlock} />
       ) : (
-        <div className="relative z-10 flex min-h-screen flex-col lg:h-screen">
+        <div className="relative z-10 flex h-full flex-col">
           <TopBar
             level={stats.level}
             levelXp={stats.levelXp}
@@ -284,10 +294,49 @@ export function App() {
             onLock={handleLock}
           />
 
-          {/* Main 3-Column Single-Screen Desktop / Stacked Mobile Layout */}
-          <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 px-3 pb-20 pt-4 sm:px-6 lg:min-h-0 lg:grid-cols-[1.25fr_0.95fr_0.95fr] lg:items-stretch">
-            {/* Mobile #3 / Desktop Left: Gamified Quest Sheet */}
-            <div className="order-2 min-h-0 lg:order-1">
+          {/* Mobile-only dedicated XP Bar above Akshat's Avatar */}
+          <div className="mx-3 mt-2.5 lg:hidden">
+            <div className="glass-panel flex items-center gap-2.5 rounded-2xl border border-amber-500/25 px-3 py-2">
+              <img
+                key={lastXpGain?.id ?? 'mob-idle'}
+                src="/images/exp-orb.png"
+                alt="EXP Orb"
+                className={`animate-orb-rotate animate-orb-pulse h-8 w-8 shrink-0 rounded-full object-cover ${
+                  lastXpGain ? 'animate-orb-gain' : ''
+                }`}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex items-center justify-between text-[11px]">
+                  <span className="font-display font-bold">
+                    <ShinyText>
+                      Lv. {stats.level} / {MAX_LEVEL}
+                    </ShinyText>
+                  </span>
+                  <span className="font-mono-num text-amber-200/90">
+                    {stats.totalXp.toLocaleString()} / {MAX_TOTAL_XP.toLocaleString()} XP
+                  </span>
+                </div>
+                <div
+                  className={`relative h-2 w-full overflow-hidden rounded-full border border-amber-500/25 bg-zinc-900 ${
+                    barFlashing ? 'ring-2 ring-amber-300 brightness-150' : ''
+                  }`}
+                >
+                  <div
+                    className="h-full rounded-full transition-all duration-500 ease-out"
+                    style={{
+                      width: `${Math.max(3, stats.levelXp)}%`,
+                      background: 'linear-gradient(90deg, #991b1b, #dc2626, #f5c542)',
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Main 3-Column Desktop / Single-Screen Mobile Avatar Layout */}
+          <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 px-3 pb-20 pt-3 sm:px-6 lg:grid-cols-[1.25fr_0.95fr_0.95fr] lg:items-stretch lg:pt-4">
+            {/* Desktop Left: Gamified Quest Sheet (Mobile opens via left floating icon popup) */}
+            <div className="hidden min-h-0 lg:order-1 lg:block">
               <QuestBoard
                 completedSet={completedSet}
                 onToggleTask={handleToggleTask}
@@ -295,8 +344,8 @@ export function App() {
               />
             </div>
 
-            {/* Mobile #2 / Desktop Middle: Large Avatar with Anime Background */}
-            <div className="order-1 min-h-0 lg:order-2">
+            {/* Mobile & Desktop Middle: Large Avatar with Anime Background */}
+            <div className="min-h-0 lg:order-2">
               <CharacterStage
                 level={stats.level}
                 lastXpGain={lastXpGain}
@@ -304,8 +353,8 @@ export function App() {
               />
             </div>
 
-            {/* Mobile #4 / Desktop Right: Progress Rings + Animated Daily Streak */}
-            <div className="order-3 min-h-0 lg:order-3">
+            {/* Desktop Right: Progress Rings + Animated Daily Streak (Mobile opens via left floating icons) */}
+            <div className="hidden min-h-0 lg:order-3 lg:block">
               <ProgressAndStreak
                 totalPercent={stats.totalPercent}
                 javaPercent={stats.javaPercent}
@@ -320,6 +369,13 @@ export function App() {
               />
             </div>
           </main>
+
+          {/* Mobile-only Left Floating Icons: Quest Sheet, Progress Rings, Daily Streak */}
+          <MobileLeftDock
+            onOpenQuest={() => setMobilePanel('quest')}
+            onOpenProgress={() => setMobilePanel('progress')}
+            onOpenStreak={() => setMobilePanel('streak')}
+          />
 
           <FloatingDock
             completedSet={completedSet}
@@ -358,6 +414,47 @@ export function App() {
             lanUrls={lanUrls}
             onChangePassword={handleChangePassword}
           />
+
+          {/* Mobile Popups for Quest Sheet / Progress Rings / Daily Streak */}
+          <MobilePanelPopup
+            open={mobilePanel === 'quest'}
+            onClose={() => setMobilePanel(null)}
+            title="Quest Sheet"
+          >
+            <QuestBoard
+              completedSet={completedSet}
+              onToggleTask={handleToggleTask}
+              shakenCardId={null}
+            />
+          </MobilePanelPopup>
+
+          <MobilePanelPopup
+            open={mobilePanel === 'progress'}
+            onClose={() => setMobilePanel(null)}
+            title="Progress Rings"
+          >
+            <ProgressRingsCard
+              totalPercent={stats.totalPercent}
+              javaPercent={stats.javaPercent}
+              dsaPercent={stats.dsaPercent}
+              totalDone={stats.totalDone}
+              javaDone={stats.javaDone}
+              dsaDone={stats.dsaDone}
+            />
+          </MobilePanelPopup>
+
+          <MobilePanelPopup
+            open={mobilePanel === 'streak'}
+            onClose={() => setMobilePanel(null)}
+            title="Daily Streak"
+          >
+            <DailyStreakCard
+              currentStreak={streak.currentStreak}
+              bestStreak={streak.bestStreak}
+              hasTickedToday={streak.hasTickedToday}
+              streakPopped={streakPopped}
+            />
+          </MobilePanelPopup>
         </div>
       )}
     </div>
