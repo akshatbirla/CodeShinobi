@@ -1,0 +1,503 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Cinzel', Georgia, serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --anim-mult: 1;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #070709;
+    color: #f4f4f5;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(12, 12, 16, 0.7);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(185, 28, 28, 0.5);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.7);
+}
+
+/* Glassmorphism surfaces */
+.glass-panel {
+  background: linear-gradient(145deg, rgba(18, 16, 22, 0.78), rgba(10, 9, 13, 0.88));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.75);
+}
+
+.glass-card {
+  background: linear-gradient(160deg, rgba(22, 18, 24, 0.76), rgba(11, 10, 14, 0.88));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(212, 175, 55, 0.55);
+  box-shadow: 0 14px 32px -12px rgba(212, 175, 55, 0.22), 0 0 20px rgba(185, 28, 28, 0.16);
+}
+
+/* Native Top-Layer Dialog Glassmorphism + Animations */
+dialog.glass-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 1.25rem;
+  background: linear-gradient(155deg, rgba(17, 14, 20, 0.92), rgba(9, 8, 12, 0.96));
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  color: #f4f4f5;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88), 0 0 40px rgba(185, 28, 28, 0.16);
+  max-width: min(92vw, 920px);
+  max-height: 86vh;
+  width: 100%;
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 0.3s ease-out,
+    transform 0.3s ease-out,
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+
+dialog.glass-dialog[open] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@starting-style {
+  dialog.glass-dialog[open] {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+dialog.glass-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.glass-dialog::backdrop {
+  background: rgba(3, 3, 6, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transition:
+    opacity 0.3s ease-out,
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+
+dialog.glass-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.glass-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Keyframes */
+@keyframes charFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes charBreathe {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1);
+  }
+  50% {
+    transform: scaleY(1.012) scaleX(0.996);
+  }
+}
+
+@keyframes charWindSway {
+  0%, 100% {
+    transform: skewX(0deg) rotate(0deg);
+  }
+  50% {
+    transform: skewX(0.8deg) rotate(0.45deg);
+  }
+}
+
+@keyframes charNod {
+  0% {
+    transform: rotate(0deg) translateY(0);
+  }
+  35% {
+    transform: rotate(2.5deg) translateY(4px);
+  }
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+}
+
+@keyframes charCelebrate {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  25% {
+    transform: scale(1.05) translateY(-10px) rotate(-1.5deg);
+  }
+  65% {
+    transform: scale(1.04) translateY(-6px) rotate(1.5deg);
+  }
+  100% {
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes charBlink {
+  0%, 92%, 100% {
+    opacity: 0;
+    transform: scaleY(0.1);
+  }
+  95%, 97% {
+    opacity: 0.78;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes orbPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.55)) drop-shadow(0 0 14px rgba(212, 175, 55, 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(220, 38, 38, 0.8)) drop-shadow(0 0 22px rgba(245, 197, 66, 0.55));
+  }
+}
+
+@keyframes orbRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbGain {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.22);
+    filter: brightness(1.45) drop-shadow(0 0 22px rgba(245, 197, 66, 0.9));
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes floatUpFade {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.96);
+  }
+}
+
+@keyframes flameFlicker {
+  0%, 100% {
+    transform: scale(1) rotate(-2deg);
+  }
+  50% {
+    transform: scale(1.08) rotate(2deg);
+  }
+}
+
+@keyframes flamePop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.32);
+    filter: drop-shadow(0 0 14px rgba(245, 197, 66, 0.95));
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes floatBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes cardShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(2px);
+  }
+  75% {
+    transform: translateX(-1px);
+  }
+}
+
+@keyframes katanaSlash {
+  0% {
+    opacity: 0;
+    transform: translate(110px, -90px) rotate(32deg) scale(0.85);
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-90px, 70px) rotate(-24deg) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-140px, 110px) rotate(-30deg) scale(0.9);
+  }
+}
+
+@keyframes slashTrail {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 260;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes katanaCrossLeft {
+  0% {
+    opacity: 0;
+    transform: translate(220px, -180px) rotate(40deg) scale(1.1);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-220px, 180px) rotate(-25deg) scale(1.15);
+  }
+}
+
+@keyframes katanaCrossRight {
+  0% {
+    opacity: 0;
+    transform: translate(-220px, -180px) rotate(-40deg) scaleX(-1) scale(1.1);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(220px, 180px) rotate(25deg) scaleX(-1) scale(1.15);
+  }
+}
+
+@keyframes xpShimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes shinyTextSweep {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+@keyframes checkDraw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes slideUpItem {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes windStreak {
+  0% {
+    transform: translateX(-25vw);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.28;
+  }
+  85% {
+    opacity: 0.22;
+  }
+  100% {
+    transform: translateX(120vw);
+    opacity: 0;
+  }
+}
+
+@keyframes emberDrift {
+  0% {
+    transform: translate(-10vw, 15vh) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(110vw, -25vh) rotate(260deg);
+    opacity: 0;
+  }
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+@keyframes splitCharIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Animation Utility Classes */
+.animate-char-float {
+  animation: charFloat calc(3s * var(--anim-mult)) ease-in-out infinite;
+}
+.animate-char-breathe {
+  animation: charBreathe calc(4s * var(--anim-mult)) ease-in-out infinite;
+  transform-origin: center bottom;
+}
+.animate-char-wind {
+  animation: charWindSway calc(4.5s * var(--anim-mult)) ease-in-out infinite;
+  transform-origin: center bottom;
+}
+.animate-char-nod {
+  animation: charNod calc(0.5s * var(--anim-mult)) ease-out;
+}
+.animate-char-celebrate {
+  animation: charCelebrate calc(1s * var(--anim-mult)) ease-out;
+}
+.animate-char-blink {
+  animation: charBlink 4s linear infinite;
+}
+.animate-orb-pulse {
+  animation: orbPulse calc(2s * var(--anim-mult)) ease-in-out infinite;
+}
+.animate-orb-rotate {
+  animation: orbRotate 20s linear infinite;
+}
+.animate-orb-gain {
+  animation: orbGain calc(0.3s * var(--anim-mult)) ease-out;
+}
+.animate-float-up {
+  animation: floatUpFade calc(1s * var(--anim-mult)) ease-out forwards;
+}
+.animate-flame-flicker {
+  animation: flameFlicker calc(0.8s * var(--anim-mult)) ease-in-out infinite;
+}
+.animate-flame-pop {
+  animation: flamePop calc(0.4s * var(--anim-mult)) ease-out;
+}
+.animate-float-bob {
+  animation: floatBob calc(2s * var(--anim-mult)) ease-in-out infinite;
+}
+.animate-card-shake {
+  animation: cardShake 0.2s ease-in-out;
+}
+.animate-katana-slash {
+  animation: katanaSlash calc(0.4s * var(--anim-mult)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-slash-trail {
+  stroke-dasharray: 260;
+  animation: slashTrail calc(0.6s * var(--anim-mult)) ease-out forwards;
+}
+.animate-xp-shimmer {
+  animation: xpShimmer 1.4s ease-in-out infinite;
+}
+
+/* Reduce motion mode */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.15s !important;
+}
