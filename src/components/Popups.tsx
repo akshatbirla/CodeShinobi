@@ -200,43 +200,6 @@ export function VideosPopup({
   );
 }
 
-interface MobilePanelPopupProps {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  children: ReactNode;
-}
-
-export function MobilePanelPopup({ open, onClose, title, children }: MobilePanelPopupProps) {
-  const dialogRef = useDialogSync(open, onClose);
-
-  return (
-    <dialog
-      ref={dialogRef}
-      closedby="any"
-      aria-labelledby="mobile-panel-title"
-      className="glass-dialog max-w-[94vw] overflow-hidden"
-    >
-      <div className="flex max-h-[85dvh] flex-col">
-        <div className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-3">
-          <h1 id="mobile-panel-title" className="font-display text-base font-bold text-amber-300">
-            {title}
-          </h1>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={`Close ${title}`}
-            className="cursor-pointer rounded-xl border border-zinc-700/80 bg-black/50 p-2 text-zinc-300 transition duration-200 hover:rotate-90 hover:border-amber-400 hover:text-amber-300"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
-      </div>
-    </dialog>
-  );
-}
-
 interface ProblemsPopupProps {
   open: boolean;
   onClose: () => void;
@@ -407,43 +370,6 @@ export function ProblemsPopup({
             </div>
           ))}
         </div>
-      </div>
-    </dialog>
-  );
-}
-
-interface MobilePanelPopupProps {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  children: ReactNode;
-}
-
-export function MobilePanelPopup({ open, onClose, title, children }: MobilePanelPopupProps) {
-  const dialogRef = useDialogSync(open, onClose);
-
-  return (
-    <dialog
-      ref={dialogRef}
-      closedby="any"
-      aria-labelledby="mobile-panel-title"
-      className="glass-dialog max-w-[94vw] overflow-hidden"
-    >
-      <div className="flex max-h-[85dvh] flex-col">
-        <div className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-3">
-          <h1 id="mobile-panel-title" className="font-display text-base font-bold text-amber-300">
-            {title}
-          </h1>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={`Close ${title}`}
-            className="cursor-pointer rounded-xl border border-zinc-700/80 bg-black/50 p-2 text-zinc-300 transition duration-200 hover:rotate-90 hover:border-amber-400 hover:text-amber-300"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
       </div>
     </dialog>
   );
