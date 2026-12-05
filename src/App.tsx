@@ -334,7 +334,7 @@ export function App() {
           </div>
 
           {/* Main 3-Column Desktop / Single-Screen Mobile Avatar Layout */}
-          <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 px-3 pb-20 pt-3 sm:px-6 lg:grid-cols-[1.25fr_0.95fr_0.95fr] lg:items-stretch lg:pt-4">
+          <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 px-3 pb-20 pt-3 sm:px-6 lg:grid-cols-[1.3fr_auto_1fr] lg:items-stretch lg:pt-4">
             {/* Desktop Left: Gamified Quest Sheet (Mobile opens via left floating icon popup) */}
             <div className="hidden min-h-0 lg:order-1 lg:block">
               <QuestBoard
