@@ -350,6 +350,8 @@ export function App() {
                 level={stats.level}
                 lastXpGain={lastXpGain}
                 characterPose={characterPose}
+                levelUpLevel={levelUpLevel}
+                reduceMotion={state.settings.reduceMotion}
               />
             </div>
 

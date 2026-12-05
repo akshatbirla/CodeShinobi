@@ -1,16 +1,21 @@
 import { MAX_LEVEL, MAX_TOTAL_XP } from '../../utils/xp';
 import { ShinyText } from '../reactbits/ShinyText';
+import { LevelUpBeam } from './LevelUpBeam';
 
 interface CharacterStageProps {
   level: number;
   lastXpGain: { id: number; amount: number } | null;
   characterPose: 'idle' | 'nod' | 'celebrate';
+  levelUpLevel?: number | null;
+  reduceMotion?: boolean;
 }
 
 export function CharacterStage({
   level,
   lastXpGain,
   characterPose,
+  levelUpLevel = null,
+  reduceMotion = false,
 }: CharacterStageProps) {
   const poseClass =
     characterPose === 'celebrate'
@@ -83,6 +88,9 @@ export function CharacterStage({
           </div>
         </div>
       </div>
+
+      {/* White-beam level-up wash over the avatar panel (no pedestal/ring) */}
+      <LevelUpBeam levelUpLevel={levelUpLevel} reduceMotion={reduceMotion} />
 
       {/* Subtle bottom rank caption */}
       <div className="relative z-10 mt-1 flex w-full items-center justify-between border-t border-white/10 pt-2 text-[11px] text-zinc-400">

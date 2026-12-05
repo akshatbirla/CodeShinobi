@@ -158,11 +158,10 @@ export function KatanaSlashOverlay({
 
           {/* Center Level Up Banner */}
           <div
-            className="glass-panel relative mx-4 flex flex-col items-center gap-3 rounded-2xl border border-amber-400/60 px-8 py-6 text-center shadow-[0_0_50px_rgba(212,175,55,0.35)]"
+            className="glass-panel animate-levelup-banner relative mx-4 flex flex-col items-center gap-3 rounded-2xl border border-amber-400/60 px-8 py-6 text-center shadow-[0_0_50px_rgba(212,175,55,0.35)]"
             style={{
               background:
                 'linear-gradient(145deg, rgba(40, 10, 12, 0.92), rgba(12, 10, 14, 0.95))',
-              animation: 'slideUpItem 0.35s ease-out forwards',
             }}
           >
             <img

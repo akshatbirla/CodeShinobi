@@ -437,6 +437,105 @@ dialog.glass-dialog[open]::backdrop {
   }
 }
 
+@keyframes levelUpBannerInOut {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.88);
+    filter: blur(6px);
+  }
+  16% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.94);
+    filter: blur(6px);
+  }
+}
+
+@keyframes beamRise {
+  0% {
+    height: 0%;
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  48% {
+    height: 100%;
+    opacity: 0.95;
+  }
+  74% {
+    height: 100%;
+    opacity: 0.5;
+  }
+  100% {
+    height: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes beamFlash {
+  0%, 15% {
+    opacity: 0;
+  }
+  38% {
+    opacity: 0.55;
+  }
+  75%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes beamSparkUp {
+  0%, 18% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+  38% {
+    opacity: 1;
+    transform: translateY(-60px) scale(1);
+  }
+  75% {
+    opacity: 0.8;
+    transform: translateY(-180px) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-260px) scale(0.5);
+  }
+}
+
+@keyframes beamLevelUpText {
+  0%, 18% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+    filter: blur(4px);
+  }
+  36% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+  74% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+  98%, 100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.95);
+    filter: blur(4px);
+  }
+}
+
 /* Animation Utility Classes */
 .animate-char-float {
   animation: charFloat calc(3s * var(--anim-mult)) ease-in-out infinite;
@@ -491,6 +590,21 @@ dialog.glass-dialog[open]::backdrop {
 }
 .animate-xp-shimmer {
   animation: xpShimmer 1.4s ease-in-out infinite;
+}
+.animate-beam-rise {
+  animation: beamRise calc(2.55s * var(--anim-mult)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-beam-flash {
+  animation: beamFlash calc(2.55s * var(--anim-mult)) ease-in-out forwards;
+}
+.animate-beam-spark {
+  animation: beamSparkUp calc(2.55s * var(--anim-mult)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-beam-levelup-text {
+  animation: beamLevelUpText calc(2.55s * var(--anim-mult)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-levelup-banner {
+  animation: levelUpBannerInOut calc(2.55s * var(--anim-mult)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Reduce motion mode */
