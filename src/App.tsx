@@ -39,6 +39,27 @@ const EMPTY_STATE: TrackerState = {
   updatedAt: null,
 };
 
+const CACHED_STATE_KEY = 'codeshinobi_cached_state';
+const PENDING_SYNC_KEY = 'codeshinobi_pending_sync';
+const AUTH_FLAG_KEY = 'codeshinobi_unlocked';
+
+function readCachedState(): TrackerState | null {
+  try {
+    const raw = localStorage.getItem(CACHED_STATE_KEY);
+    return raw ? (JSON.parse(raw) as TrackerState) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedState(next: TrackerState) {
+  try {
+    localStorage.setItem(CACHED_STATE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota
+  }
+}
+
 export function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [hasPassword, setHasPassword] = useState(false);
@@ -70,12 +91,34 @@ export function App() {
       const data = await res.json();
       if (data.state) {
         setState(data.state);
+        writeCachedState(data.state);
         if (data.state.gym) applyGymBundle(data.state.gym);
       }
       if (Array.isArray(data.lanUrls)) setLanUrls(data.lanUrls);
     } catch {
       // Ignore transient network errors
     }
+  }, []);
+
+  const flushPendingSync = useCallback(async () => {
+    try {
+      if (localStorage.getItem(PENDING_SYNC_KEY) !== '1') return false;
+      const cached = readCachedState();
+      if (!cached) return false;
+      const res = await fetch('/api/state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ state: cached }),
+      });
+      if (res.ok) {
+        localStorage.removeItem(PENDING_SYNC_KEY);
+        return true;
+      }
+    } catch {
+      // Still offline
+    }
+    return false;
   }, []);
 
   useEffect(() => {
@@ -86,25 +129,43 @@ export function App() {
         setHasPassword(Boolean(data.hasPassword));
         setAuthenticated(Boolean(data.authenticated));
         if (data.authenticated) {
-          await loadState();
+          localStorage.setItem(AUTH_FLAG_KEY, '1');
+          const flushed = await flushPendingSync();
+          if (!flushed) {
+            await loadState();
+          }
+        } else {
+          localStorage.removeItem(AUTH_FLAG_KEY);
         }
       } catch {
-        // Ignore
+        // Offline fallback: if already unlocked previously on this device, load cached state
+        const cached = readCachedState();
+        if (localStorage.getItem(AUTH_FLAG_KEY) === '1' && cached) {
+          setHasPassword(true);
+          setAuthenticated(true);
+          setState(cached);
+          if (cached.gym) applyGymBundle(cached.gym);
+        }
       } finally {
         setAuthChecked(true);
       }
     })();
-  }, [loadState]);
+  }, [loadState, flushPendingSync]);
 
-  // Re-sync when switching back to tab/app on phone or laptop
+  // Re-sync when internet returns or switching back to app
   useEffect(() => {
     if (!authenticated) return;
-    const onFocus = () => {
-      loadState();
+    const onFocusOrOnline = async () => {
+      const flushed = await flushPendingSync();
+      if (!flushed) await loadState();
     };
-    window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
-  }, [authenticated, loadState]);
+    window.addEventListener('focus', onFocusOrOnline);
+    window.addEventListener('online', onFocusOrOnline);
+    return () => {
+      window.removeEventListener('focus', onFocusOrOnline);
+      window.removeEventListener('online', onFocusOrOnline);
+    };
+  }, [authenticated, loadState, flushPendingSync]);
 
   // Apply animation speed CSS variable
   useEffect(() => {
@@ -118,19 +179,28 @@ export function App() {
   }, [state.settings.animationSpeed]);
 
   const schedulePersist = useCallback((nextState: TrackerState) => {
+    writeCachedState(nextState);
+    try {
+      localStorage.setItem(PENDING_SYNC_KEY, '1');
+    } catch {
+      // Ignore
+    }
     if (saveTimerRef.current) {
       window.clearTimeout(saveTimerRef.current);
     }
     saveTimerRef.current = window.setTimeout(async () => {
       try {
-        await fetch('/api/state', {
+        const res = await fetch('/api/state', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({ state: nextState }),
         });
+        if (res.ok) {
+          localStorage.removeItem(PENDING_SYNC_KEY);
+        }
       } catch {
-        // Offline / transient
+        // Offline — stays in PENDING_SYNC_KEY until online
       }
     }, 200);
   }, []);
@@ -148,8 +218,14 @@ export function App() {
       if (!res.ok) return data.error || 'Failed to unlock.';
       setHasPassword(true);
       setAuthenticated(true);
+      try {
+        localStorage.setItem(AUTH_FLAG_KEY, '1');
+      } catch {
+        // Ignore
+      }
       if (data.state) {
         setState(data.state);
+        writeCachedState(data.state);
         if (data.state.gym) applyGymBundle(data.state.gym);
       }
       if (Array.isArray(data.lanUrls)) setLanUrls(data.lanUrls);
@@ -162,6 +238,11 @@ export function App() {
   const handleLock = async () => {
     try {
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch {
+      // Ignore
+    }
+    try {
+      localStorage.removeItem(AUTH_FLAG_KEY);
     } catch {
       // Ignore
     }

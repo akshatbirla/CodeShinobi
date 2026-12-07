@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.code_shinobi.twa",
+      "sha256_cert_fingerprints": [
+        "A1:CA:D9:76:CC:D6:6D:6E:A6:6D:FD:F8:F0:38:10:64:45:CA:E0:B4:F1:04:A0:1E:5C:29:70:A6:E2:9A:56:D5"
+      ]
+    }
+  }
+]
