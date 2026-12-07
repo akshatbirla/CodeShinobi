@@ -77,13 +77,29 @@ function safeWrite(key: string, value: unknown) {
   }
 }
 
-export function loadGymAll() {
+export interface GymBundle {
+  state: GymState;
+  logs: ExerciseLogsMap;
+  sessions: WorkoutSessionRecord[];
+  aptLogs: AptLogRecord[];
+  restDays: string[];
+}
+
+export function loadGymAll(): GymBundle {
   const state = { ...DEFAULT_GYM_STATE, ...safeRead<Partial<GymState>>(KEYS.STATE, {}) };
   const logs = safeRead<ExerciseLogsMap>(KEYS.LOGS, {});
   const sessions = safeRead<WorkoutSessionRecord[]>(KEYS.SESSIONS, []);
   const aptLogs = safeRead<AptLogRecord[]>(KEYS.APT, []);
   const restDays = safeRead<string[]>(KEYS.REST, []);
   return { state, logs, sessions, aptLogs, restDays };
+}
+
+export function applyGymBundle(bundle: GymBundle) {
+  if (bundle.state) saveGymState({ ...DEFAULT_GYM_STATE, ...bundle.state });
+  if (bundle.logs) saveExerciseLogs(bundle.logs);
+  if (bundle.sessions) saveWorkoutSessions(bundle.sessions);
+  if (bundle.aptLogs) saveAptLogs(bundle.aptLogs);
+  if (bundle.restDays) saveRestDays(bundle.restDays);
 }
 
 export function saveGymState(state: GymState) {

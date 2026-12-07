@@ -57,11 +57,14 @@ export interface AnimationSettings {
   reduceMotion: boolean;
 }
 
+import type { GymBundle } from '../utils/gymStorage';
+
 export interface TrackerState {
   completedIds: string[];
   activityDates: string[];
   bestStreak: number;
   settings: AnimationSettings;
+  gym?: GymBundle | null;
   updatedAt: string | null;
 }
 

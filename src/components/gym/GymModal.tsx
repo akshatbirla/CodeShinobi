@@ -14,6 +14,7 @@ import {
   saveWorkoutSessions,
   type AptLogRecord,
   type ExerciseLogsMap,
+  type GymBundle,
   type GymState,
   type WorkoutSessionRecord,
 } from '../../utils/gymStorage';
@@ -31,17 +32,52 @@ interface GymModalProps {
   open: boolean;
   onClose: () => void;
   reduceMotion: boolean;
+  syncedGym?: GymBundle | null;
+  onSyncGym?: (bundle: GymBundle) => void;
 }
 
 type GymTab = 'today' | 'library' | 'anatomy' | 'progress';
 
-export function GymModal({ open, onClose, reduceMotion }: GymModalProps) {
+export function GymModal({
+  open,
+  onClose,
+  reduceMotion,
+  syncedGym,
+  onSyncGym,
+}: GymModalProps) {
   const [tab, setTab] = useState<GymTab>('today');
-  const [gymState, setGymState] = useState<GymState>(() => loadGymAll().state);
-  const [logs, setLogs] = useState<ExerciseLogsMap>(() => loadGymAll().logs);
-  const [sessions, setSessions] = useState<WorkoutSessionRecord[]>(() => loadGymAll().sessions);
-  const [aptLogs, setAptLogs] = useState<AptLogRecord[]>(() => loadGymAll().aptLogs);
-  const [restDays, setRestDays] = useState<string[]>(() => loadGymAll().restDays);
+  const [gymState, setGymState] = useState<GymState>(() => syncedGym?.state ?? loadGymAll().state);
+  const [logs, setLogs] = useState<ExerciseLogsMap>(() => syncedGym?.logs ?? loadGymAll().logs);
+  const [sessions, setSessions] = useState<WorkoutSessionRecord[]>(
+    () => syncedGym?.sessions ?? loadGymAll().sessions
+  );
+  const [aptLogs, setAptLogs] = useState<AptLogRecord[]>(
+    () => syncedGym?.aptLogs ?? loadGymAll().aptLogs
+  );
+  const [restDays, setRestDays] = useState<string[]>(
+    () => syncedGym?.restDays ?? loadGymAll().restDays
+  );
+
+  // Sync incoming Supabase gym state when opened or updated from another device
+  useEffect(() => {
+    if (!syncedGym) return;
+    if (syncedGym.state) setGymState(syncedGym.state);
+    if (syncedGym.logs) setLogs(syncedGym.logs);
+    if (syncedGym.sessions) setSessions(syncedGym.sessions);
+    if (syncedGym.aptLogs) setAptLogs(syncedGym.aptLogs);
+    if (syncedGym.restDays) setRestDays(syncedGym.restDays);
+  }, [syncedGym]);
+
+  const syncFullBundle = (partial: Partial<GymBundle>) => {
+    if (!onSyncGym) return;
+    onSyncGym({
+      state: partial.state ?? gymState,
+      logs: partial.logs ?? logs,
+      sessions: partial.sessions ?? sessions,
+      aptLogs: partial.aptLogs ?? aptLogs,
+      restDays: partial.restDays ?? restDays,
+    });
+  };
 
   const [selectedExercise, setSelectedExercise] = useState<GymExercise | null>(null);
   const [aptOpen, setAptOpen] = useState(false);
@@ -142,6 +178,7 @@ export function GymModal({ open, onClose, reduceMotion }: GymModalProps) {
         totalXp: nextXp,
       };
       saveGymState(next);
+      syncFullBundle({ state: next });
       return next;
     });
   };
@@ -178,6 +215,7 @@ export function GymModal({ open, onClose, reduceMotion }: GymModalProps) {
     };
     setGymState(nextState);
     saveGymState(nextState);
+    syncFullBundle({ state: nextState, sessions: nextSessions });
   };
 
   const handleSaveAndLockDay = () => {
@@ -189,6 +227,7 @@ export function GymModal({ open, onClose, reduceMotion }: GymModalProps) {
     };
     setGymState(nextState);
     saveGymState(nextState);
+    syncFullBundle({ state: nextState });
   };
 
   const handleMarkRestDay = () => {
@@ -196,6 +235,7 @@ export function GymModal({ open, onClose, reduceMotion }: GymModalProps) {
     const nextRest = [...restDays, todayStr];
     setRestDays(nextRest);
     saveRestDays(nextRest);
+    syncFullBundle({ restDays: nextRest });
   };
 
   const handleSaveLog = (slug: string, weight: number | null, reps: string) => {
@@ -214,6 +254,7 @@ export function GymModal({ open, onClose, reduceMotion }: GymModalProps) {
         },
       };
       saveExerciseLogs(next);
+      syncFullBundle({ logs: next });
       return next;
     });
   };
@@ -226,6 +267,7 @@ export function GymModal({ open, onClose, reduceMotion }: GymModalProps) {
         : [...prev.activeAptSlugs, slug];
       const next = { ...prev, activeAptSlugs: nextSlugs };
       saveGymState(next);
+      syncFullBundle({ state: next });
       return next;
     });
   };
@@ -243,6 +285,7 @@ export function GymModal({ open, onClose, reduceMotion }: GymModalProps) {
         activeAptSlugs: [],
       };
       saveGymState(next);
+      syncFullBundle({ state: next, aptLogs: nextLogs });
       return next;
     });
   };
@@ -409,6 +452,7 @@ export function GymModal({ open, onClose, reduceMotion }: GymModalProps) {
                 };
                 setGymState(next);
                 saveGymState(next);
+                syncFullBundle({ state: next });
               }}
             />
           )}

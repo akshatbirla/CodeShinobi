@@ -32,6 +32,7 @@ const DEFAULT_STATE = {
     levelUpEffect: 'full',
     reduceMotion: false,
   },
+  gym: null,
   updatedAt: null,
 };
 
@@ -317,6 +318,7 @@ export function createApiApp(port = 3050) {
         ...DEFAULT_STATE.settings,
         ...(incoming.settings || {}),
       },
+      gym: incoming.gym !== undefined ? incoming.gym : store.state.gym,
       updatedAt: new Date().toISOString(),
     };
     await writeStore(store);

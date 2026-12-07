@@ -13,6 +13,7 @@ import { ShinyText } from './components/reactbits/ShinyText';
 import { SplashCursor } from './components/reactbits/SplashCursor';
 import { TopBar } from './components/TopBar';
 import type { AnimationSettings, TrackerState } from './types/tracker';
+import { applyGymBundle, type GymBundle } from './utils/gymStorage';
 import {
   computeStats,
   computeStreak,
@@ -67,7 +68,10 @@ export function App() {
       const res = await fetch('/api/state', { credentials: 'include' });
       if (!res.ok) return;
       const data = await res.json();
-      if (data.state) setState(data.state);
+      if (data.state) {
+        setState(data.state);
+        if (data.state.gym) applyGymBundle(data.state.gym);
+      }
       if (Array.isArray(data.lanUrls)) setLanUrls(data.lanUrls);
     } catch {
       // Ignore transient network errors
@@ -144,7 +148,10 @@ export function App() {
       if (!res.ok) return data.error || 'Failed to unlock.';
       setHasPassword(true);
       setAuthenticated(true);
-      if (data.state) setState(data.state);
+      if (data.state) {
+        setState(data.state);
+        if (data.state.gym) applyGymBundle(data.state.gym);
+      }
       if (Array.isArray(data.lanUrls)) setLanUrls(data.lanUrls);
       return null;
     } catch {
@@ -239,6 +246,21 @@ export function App() {
           }
         }
 
+        return nextState;
+      });
+    },
+    [schedulePersist]
+  );
+
+  const handleSyncGym = useCallback(
+    (bundle: GymBundle) => {
+      setState((prev) => {
+        const nextState: TrackerState = {
+          ...prev,
+          gym: bundle,
+          updatedAt: new Date().toISOString(),
+        };
+        schedulePersist(nextState);
         return nextState;
       });
     },
@@ -393,6 +415,8 @@ export function App() {
             open={gymOpen}
             onClose={() => setGymOpen(false)}
             reduceMotion={state.settings.reduceMotion}
+            syncedGym={state.gym}
+            onSyncGym={handleSyncGym}
           />
 
           <KatanaSlashOverlay
