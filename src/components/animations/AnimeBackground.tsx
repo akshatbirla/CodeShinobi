@@ -37,6 +37,12 @@ export function AnimeBackground({ windSpeed, reduceMotion }: AnimeBackgroundProp
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#070709]"
     >
+      {/* Subtle Crimson Code Throne Strategy background (minimal visibility) */}
+      <div
+        className="absolute inset-0 bg-cover bg-center opacity-[0.12]"
+        style={{ backgroundImage: "url('/images/main-bg.webp')" }}
+      />
+
       {/* Night sky gradient + subtle crimson & gold ambient aura */}
       <div
         className="absolute inset-0"
