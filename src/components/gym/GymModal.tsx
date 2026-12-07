@@ -316,10 +316,10 @@ export function GymModal({
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Subtle Gym Background (minimal visibility) */}
+        {/* Subtle Gym Background */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.14]"
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-30"
           style={{ backgroundImage: "url('/images/gym-bg.webp')" }}
         />
 
