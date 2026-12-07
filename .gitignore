@@ -1,6 +1,8 @@
 node_modules/
 dist/
 /data/
+/GYM/
+/codeshinobi avatar images-*/
 .env
 .vercel
 *.log

@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Youtube, ListChecks, Map as MapIcon, PlaySquare } from 'lucide-react';
+import { Dumbbell, ListChecks, Map as MapIcon, PlaySquare } from 'lucide-react';
 import { Magnet } from './reactbits/Magnet';
 import { TELUSKO_VIDEOS } from '../data/teluskoVideos';
 import { DSA_TOPICS } from '../data/neetcode250';
-import { NEETCODE_ROADMAP_URL, TELUSKO_PLAYLIST_URL } from '../types/tracker';
+import { NEETCODE_ROADMAP_URL } from '../types/tracker';
 
 interface FloatingDockProps {
   completedSet: Set<string>;
   reduceMotion: boolean;
   onOpenVideos: () => void;
   onOpenProblems: () => void;
+  onOpenGym: () => void;
 }
 
 export function FloatingDock({
@@ -17,6 +18,7 @@ export function FloatingDock({
   reduceMotion,
   onOpenVideos,
   onOpenProblems,
+  onOpenGym,
 }: FloatingDockProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [pulsed, setPulsed] = useState<string | null>(null);
@@ -134,27 +136,28 @@ export function FloatingDock({
         )}
       </div>
 
-      {/* 4. Telusko Playlist External */}
+      {/* 4. Gym System Popup */}
       <div
         className="relative"
-        onMouseEnter={() => setHovered('telusko')}
+        onMouseEnter={() => setHovered('gym')}
         onMouseLeave={() => setHovered(null)}
       >
         <Magnet disabled={reduceMotion}>
-          <a
-            href={TELUSKO_PLAYLIST_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open Telusko Java Playlist"
+          <button
+            type="button"
+            onClick={() => triggerPulse('gym', onOpenGym)}
+            aria-label="Open Gym System"
             style={{ animationDelay: '0.6s' }}
-            className="animate-float-bob glass-panel flex h-11 w-11 items-center justify-center rounded-xl border border-red-700/50 text-red-400 shadow-lg transition duration-200 hover:scale-115 hover:border-red-400 hover:text-red-300 active:scale-95"
+            className={`animate-float-bob glass-panel flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-red-600/55 text-red-400 shadow-lg transition duration-200 hover:scale-115 hover:border-amber-400 hover:text-amber-300 active:scale-95 ${
+              pulsed === 'gym' ? 'scale-110 ring-2 ring-amber-400' : ''
+            }`}
           >
-            <Youtube className="h-5 w-5" />
-          </a>
+            <Dumbbell className="h-5 w-5" />
+          </button>
         </Magnet>
-        {hovered === 'telusko' && (
-          <div className="glass-panel pointer-events-none absolute bottom-14 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-red-500/30 px-2.5 py-1 text-[11px] text-zinc-200 md:block">
-            Open Telusko Playlist
+        {hovered === 'gym' && (
+          <div className="glass-panel pointer-events-none absolute bottom-14 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-amber-500/35 px-2.5 py-1 text-[11px] text-amber-200 md:block">
+            Gym System — 6-Day Rolling PPL
           </div>
         )}
       </div>

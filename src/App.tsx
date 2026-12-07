@@ -3,6 +3,7 @@ import { AnimeBackground } from './components/animations/AnimeBackground';
 import { CharacterStage } from './components/animations/CharacterStage';
 import { KatanaSlashOverlay, type SlashBurst } from './components/animations/KatanaSlashOverlay';
 import { FloatingDock } from './components/FloatingDock';
+import { GymModal } from './components/gym/GymModal';
 import { MobileLeftDock } from './components/MobileLeftDock';
 import { PasswordGate } from './components/PasswordGate';
 import { MobilePanelPopup, ProblemsPopup, SettingsPopup, VideosPopup } from './components/Popups';
@@ -48,6 +49,7 @@ export function App() {
   const [videosOpen, setVideosOpen] = useState(false);
   const [problemsOpen, setProblemsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [gymOpen, setGymOpen] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<'quest' | 'progress' | 'streak' | null>(null);
 
   // Animation states
@@ -384,6 +386,13 @@ export function App() {
             reduceMotion={state.settings.reduceMotion}
             onOpenVideos={() => setVideosOpen(true)}
             onOpenProblems={() => setProblemsOpen(true)}
+            onOpenGym={() => setGymOpen(true)}
+          />
+
+          <GymModal
+            open={gymOpen}
+            onClose={() => setGymOpen(false)}
+            reduceMotion={state.settings.reduceMotion}
           />
 
           <KatanaSlashOverlay
