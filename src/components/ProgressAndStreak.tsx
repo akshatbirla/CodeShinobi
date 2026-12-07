@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Flame, Trophy, CalendarCheck2 } from 'lucide-react';
+import { Flame, Trophy, CalendarCheck2, RotateCcw } from 'lucide-react';
 import { TOTAL_ALL_TASKS, TOTAL_DSA_TASKS, TOTAL_JAVA_TASKS } from '../utils/xp';
 
 interface ProgressRingsProps {
@@ -16,6 +16,7 @@ interface DailyStreakProps {
   bestStreak: number;
   hasTickedToday: boolean;
   streakPopped: boolean;
+  onResetStreak?: () => void;
 }
 
 export type ProgressAndStreakProps = ProgressRingsProps & DailyStreakProps;
@@ -155,6 +156,7 @@ export function DailyStreakCard({
   bestStreak,
   hasTickedToday,
   streakPopped,
+  onResetStreak,
 }: DailyStreakProps) {
   const animatedCurrent = useAnimatedNumber(currentStreak);
   const animatedBest = useAnimatedNumber(bestStreak);
@@ -163,6 +165,17 @@ export function DailyStreakCard({
     <div className="glass-panel flex flex-1 flex-col justify-between rounded-2xl p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
+          {onResetStreak && (
+            <button
+              type="button"
+              onClick={onResetStreak}
+              aria-label="Reset streak"
+              title="Reset streak"
+              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-700/80 bg-black/50 text-zinc-400 transition hover:border-red-500/60 hover:text-red-300 active:scale-95"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          )}
           <img
             src="/images/icon-streak.webp"
             alt=""
@@ -251,6 +264,7 @@ export function ProgressAndStreak(props: ProgressAndStreakProps) {
         bestStreak={props.bestStreak}
         hasTickedToday={props.hasTickedToday}
         streakPopped={props.streakPopped}
+        onResetStreak={props.onResetStreak}
       />
     </aside>
   );

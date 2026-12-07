@@ -267,6 +267,19 @@ export function App() {
     [schedulePersist]
   );
 
+  const handleResetStreak = useCallback(() => {
+    setState((prev) => {
+      const nextState: TrackerState = {
+        ...prev,
+        activityDates: [],
+        bestStreak: 0,
+        updatedAt: new Date().toISOString(),
+      };
+      schedulePersist(nextState);
+      return nextState;
+    });
+  }, [schedulePersist]);
+
   const handleUpdateSettings = (nextSettings: AnimationSettings) => {
     setState((prev) => {
       const nextState: TrackerState = {
@@ -392,6 +405,7 @@ export function App() {
                 bestStreak={streak.bestStreak}
                 hasTickedToday={streak.hasTickedToday}
                 streakPopped={streakPopped}
+                onResetStreak={handleResetStreak}
               />
             </div>
           </main>
@@ -488,6 +502,7 @@ export function App() {
               bestStreak={streak.bestStreak}
               hasTickedToday={streak.hasTickedToday}
               streakPopped={streakPopped}
+              onResetStreak={handleResetStreak}
             />
           </MobilePanelPopup>
         </div>
