@@ -1,4 +1,4 @@
-const CACHE_NAME = 'codeshinobi-media-v2';
+const CACHE_NAME = 'codeshinobi-media-v3';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -23,6 +23,7 @@ self.addEventListener('fetch', (event) => {
   const isCacheableMedia =
     url.pathname.startsWith('/demos/') ||
     url.pathname.startsWith('/images/') ||
+    url.pathname.startsWith('/icons/') ||
     url.pathname === '/muscle-anatomy.webp';
 
   if (!isCacheableMedia) return;
