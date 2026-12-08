@@ -73,6 +73,17 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [gymOpen, setGymOpen] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<'quest' | 'progress' | 'streak' | null>(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   // Animation states
   const [slashBurst] = useState<SlashBurst | null>(null);
@@ -235,7 +246,7 @@ export function App() {
     }
   };
 
-  const handleLock = async () => {
+  const handleLock = useCallback(async () => {
     try {
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     } catch {
@@ -248,7 +259,16 @@ export function App() {
     }
     setAuthenticated(false);
     setState(EMPTY_STATE);
-  };
+  }, []);
+
+  const handleOpenSettings = useCallback(() => setSettingsOpen(true), []);
+  const handleCloseSettings = useCallback(() => setSettingsOpen(false), []);
+  const handleOpenVideos = useCallback(() => setVideosOpen(true), []);
+  const handleCloseVideos = useCallback(() => setVideosOpen(false), []);
+  const handleOpenProblems = useCallback(() => setProblemsOpen(true), []);
+  const handleCloseProblems = useCallback(() => setProblemsOpen(false), []);
+  const handleOpenGym = useCallback(() => setGymOpen(true), []);
+  const handleCloseGym = useCallback(() => setGymOpen(false), []);
 
   const handleChangePassword = async (
     currentPassword: string,
@@ -392,7 +412,7 @@ export function App() {
           <img
             src="/images/exp-orb.png"
             alt="Loading"
-            className="animate-orb-rotate h-14 w-14 rounded-full"
+            className="h-14 w-14 rounded-full"
           />
         </div>
       ) : !authenticated ? (
@@ -408,7 +428,7 @@ export function App() {
             streakPopped={streakPopped}
             lastXpGain={lastXpGain}
             barFlashing={barFlashing}
-            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenSettings={handleOpenSettings}
             onLock={handleLock}
           />
 
@@ -416,10 +436,9 @@ export function App() {
           <div className="mx-3 mt-2.5 lg:hidden">
             <div className="glass-panel flex items-center gap-2.5 rounded-2xl border border-amber-500/25 px-3 py-2">
               <img
-                key={lastXpGain?.id ?? 'mob-idle'}
                 src="/images/exp-orb.png"
                 alt="EXP Orb"
-                className={`animate-orb-rotate animate-orb-pulse h-8 w-8 shrink-0 rounded-full object-cover ${
+                className={`animate-orb-pulse h-8 w-8 shrink-0 rounded-full object-cover ${
                   lastXpGain ? 'animate-orb-gain' : ''
                 }`}
               />
@@ -453,14 +472,16 @@ export function App() {
 
           {/* Main 3-Column Desktop / Single-Screen Mobile Avatar Layout */}
           <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 px-3 pb-20 pt-3 sm:px-6 lg:grid-cols-[1.3fr_auto_1fr] lg:items-stretch lg:pt-4">
-            {/* Desktop Left: Gamified Quest Sheet (Mobile opens via left floating icon popup) */}
-            <div className="hidden min-h-0 lg:order-1 lg:block">
-              <QuestBoard
-                completedSet={completedSet}
-                onToggleTask={handleToggleTask}
-                shakenCardId={null}
-              />
-            </div>
+            {/* Desktop Left: Gamified Quest Sheet (mounted only on desktop >= 1024px) */}
+            {isDesktop && (
+              <div className="min-h-0 lg:order-1">
+                <QuestBoard
+                  completedSet={completedSet}
+                  onToggleTask={handleToggleTask}
+                  shakenCardId={null}
+                />
+              </div>
+            )}
 
             {/* Mobile & Desktop Middle: Large Avatar with Anime Background */}
             <div className="min-h-0 lg:order-2">
@@ -473,22 +494,24 @@ export function App() {
               />
             </div>
 
-            {/* Desktop Right: Progress Rings + Animated Daily Streak (Mobile opens via left floating icons) */}
-            <div className="hidden min-h-0 lg:order-3 lg:block">
-              <ProgressAndStreak
-                totalPercent={stats.totalPercent}
-                javaPercent={stats.javaPercent}
-                dsaPercent={stats.dsaPercent}
-                totalDone={stats.totalDone}
-                javaDone={stats.javaDone}
-                dsaDone={stats.dsaDone}
-                currentStreak={streak.currentStreak}
-                bestStreak={streak.bestStreak}
-                hasTickedToday={streak.hasTickedToday}
-                streakPopped={streakPopped}
-                onResetStreak={handleResetStreak}
-              />
-            </div>
+            {/* Desktop Right: Progress Rings + Animated Daily Streak (mounted only on desktop >= 1024px) */}
+            {isDesktop && (
+              <div className="min-h-0 lg:order-3">
+                <ProgressAndStreak
+                  totalPercent={stats.totalPercent}
+                  javaPercent={stats.javaPercent}
+                  dsaPercent={stats.dsaPercent}
+                  totalDone={stats.totalDone}
+                  javaDone={stats.javaDone}
+                  dsaDone={stats.dsaDone}
+                  currentStreak={streak.currentStreak}
+                  bestStreak={streak.bestStreak}
+                  hasTickedToday={streak.hasTickedToday}
+                  streakPopped={streakPopped}
+                  onResetStreak={handleResetStreak}
+                />
+              </div>
+            )}
           </main>
 
           {/* Mobile-only Left Floating Icons: Quest Sheet, Progress Rings, Daily Streak */}
@@ -501,14 +524,14 @@ export function App() {
           <FloatingDock
             completedSet={completedSet}
             reduceMotion={state.settings.reduceMotion}
-            onOpenVideos={() => setVideosOpen(true)}
-            onOpenProblems={() => setProblemsOpen(true)}
-            onOpenGym={() => setGymOpen(true)}
+            onOpenVideos={handleOpenVideos}
+            onOpenProblems={handleOpenProblems}
+            onOpenGym={handleOpenGym}
           />
 
           <GymModal
             open={gymOpen}
-            onClose={() => setGymOpen(false)}
+            onClose={handleCloseGym}
             reduceMotion={state.settings.reduceMotion}
             syncedGym={state.gym}
             onSyncGym={handleSyncGym}
@@ -522,7 +545,7 @@ export function App() {
 
           <VideosPopup
             open={videosOpen}
-            onClose={() => setVideosOpen(false)}
+            onClose={handleCloseVideos}
             completedSet={completedSet}
             onToggleTask={handleToggleTask}
             reduceMotion={state.settings.reduceMotion}
@@ -530,7 +553,7 @@ export function App() {
 
           <ProblemsPopup
             open={problemsOpen}
-            onClose={() => setProblemsOpen(false)}
+            onClose={handleCloseProblems}
             completedSet={completedSet}
             onToggleTask={handleToggleTask}
             reduceMotion={state.settings.reduceMotion}
@@ -538,7 +561,7 @@ export function App() {
 
           <SettingsPopup
             open={settingsOpen}
-            onClose={() => setSettingsOpen(false)}
+            onClose={handleCloseSettings}
             settings={state.settings}
             onUpdateSettings={handleUpdateSettings}
             lanUrls={lanUrls}

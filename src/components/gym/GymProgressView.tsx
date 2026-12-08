@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Trophy, History, ShieldCheck, CheckCircle2, Flame, BedDouble } from 'lucide-react';
+import {
+  Trophy,
+  History,
+  ShieldCheck,
+  CheckCircle2,
+  Flame,
+  BedDouble,
+  Dumbbell,
+} from 'lucide-react';
 import {
   EXERCISE_BY_SLUG,
   GYM_WORKOUTS,
@@ -17,6 +25,7 @@ interface GymProgressViewProps {
   sessions: WorkoutSessionRecord[];
   restDays: string[];
   logs: ExerciseLogsMap;
+  activeTodaySlugs: string[];
 }
 
 const TRACKED_MUSCLES: GymMuscleGroup[] = [
@@ -48,12 +57,18 @@ function useCountUp(target: number) {
   return val;
 }
 
-export function GymProgressView({ sessions, restDays, logs }: GymProgressViewProps) {
-  const weekly = computeWeeklyStats(sessions);
+export function GymProgressView({
+  sessions,
+  restDays,
+  logs,
+  activeTodaySlugs,
+}: GymProgressViewProps) {
+  const weekly = computeWeeklyStats(sessions, activeTodaySlugs);
   const weeklyPct = Math.min(100, Math.round((weekly.daysTrained / 6) * 100));
   const animatedDays = useCountUp(weekly.daysTrained);
   const animatedSessions = useCountUp(sessions.length);
   const animatedRest = useCountUp(restDays.length);
+  const animatedLoad = useCountUp(weekly.weeklyLoadKg);
 
   const radius = 38;
   const circ = 2 * Math.PI * radius;
@@ -68,9 +83,9 @@ export function GymProgressView({ sessions, restDays, logs }: GymProgressViewPro
 
   return (
     <div className="space-y-4">
-      {/* Top Row: Weekly Donut + Visual Stat Pills & Muscles Trained */}
+      {/* Top Row: Weekly Attendance Donut + Muscles Trained */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Weekly Donut + Visual Counters */}
+        {/* Weekly Attendance + Volume */}
         <div className="glass-panel flex flex-col justify-between gap-4 rounded-2xl p-4">
           <div className="flex items-center gap-4">
             <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
@@ -102,21 +117,27 @@ export function GymProgressView({ sessions, restDays, logs }: GymProgressViewPro
             </div>
 
             <div className="min-w-0 flex-1">
-              <h3 className="font-display text-base font-bold text-amber-300">Weekly Target</h3>
+              <h3 className="font-display text-base font-bold text-amber-300">
+                Weekly Attendance
+              </h3>
               <div className="mt-2 flex flex-wrap gap-2">
                 <span className="flex items-center gap-1 rounded-lg border border-amber-500/30 bg-black/50 px-2.5 py-1 font-mono-num text-xs text-amber-200">
                   <Flame className="h-3.5 w-3.5 text-amber-400" />
-                  {animatedSessions} sessions
+                  {animatedSessions} days
                 </span>
                 <span className="flex items-center gap-1 rounded-lg border border-zinc-700 bg-black/50 px-2.5 py-1 font-mono-num text-xs text-zinc-300">
                   <BedDouble className="h-3.5 w-3.5 text-red-400" />
                   {animatedRest} rest
                 </span>
+                <span className="flex items-center gap-1 rounded-lg border border-red-800/40 bg-red-950/30 px-2.5 py-1 font-mono-num text-xs text-red-200">
+                  <Dumbbell className="h-3.5 w-3.5 text-amber-300" />
+                  {animatedLoad.toLocaleString()} kg
+                </span>
               </div>
             </div>
           </div>
 
-          {/* 6-Day Visual Dots */}
+          {/* 6-Day Attendance Dots */}
           <div className="grid grid-cols-6 gap-1.5">
             {Array.from({ length: 6 }).map((_, idx) => {
               const active = idx < weekly.daysTrained;
@@ -174,7 +195,7 @@ export function GymProgressView({ sessions, restDays, logs }: GymProgressViewPro
           {sessions.length === 0 ? (
             <div className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-black/40 p-3 text-xs text-zinc-400">
               <CheckCircle2 className="h-4 w-4 text-zinc-500" />
-              Complete a workout in Today to see history.
+              Save or complete a workout in Today to record attendance.
             </div>
           ) : (
             <div className="space-y-2">
@@ -183,20 +204,29 @@ export function GymProgressView({ sessions, restDays, logs }: GymProgressViewPro
                 .slice(0, 6)
                 .map((s) => {
                   const w = GYM_WORKOUTS[s.workoutId];
+                  const extraCount = s.extraSlugs?.length ?? 0;
                   return (
                     <div
                       key={s.id}
                       className="rounded-xl border border-zinc-800 bg-black/45 p-2.5 text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-zinc-100">{w.shortTitle}</span>
+                        <span className="font-bold text-zinc-100">
+                          {w.shortTitle}{' '}
+                          <span className="font-mono-num text-[10px] font-normal text-zinc-400">
+                            ({s.date})
+                          </span>
+                        </span>
                         <div className="flex items-center gap-1.5 font-mono-num text-[11px]">
                           <span className="rounded bg-zinc-900 px-1.5 py-0.5 text-zinc-300">
                             {s.doneSlugs.length}/{s.plannedSlugs.length}
+                            {extraCount > 0 ? ` +${extraCount}` : ''}
                           </span>
-                          <span className="rounded bg-amber-950/50 px-1.5 py-0.5 text-amber-300">
-                            +{s.xpEarned} XP
-                          </span>
+                          {(s.totalWeightKg ?? 0) > 0 && (
+                            <span className="rounded bg-amber-950/50 px-1.5 py-0.5 text-amber-300">
+                              {s.totalWeightKg} kg
+                            </span>
+                          )}
                         </div>
                       </div>
                       {s.missedSlugs.length > 0 && (

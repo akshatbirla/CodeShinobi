@@ -27,7 +27,7 @@ export function GymAptModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-3 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-3"
       onClick={onClose}
     >
       <div
@@ -45,7 +45,7 @@ export function GymAptModal({
                 Daily APT Routine (8–10 min)
               </h2>
               <p className="text-[11px] text-zinc-400">
-                Anterior Pelvic Tilt posture &amp; core stability • +10 Gym XP
+                Anterior Pelvic Tilt posture &amp; core stability
               </p>
             </div>
           </div>
@@ -138,7 +138,7 @@ export function GymAptModal({
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {completedToday ? 'APT Done Today (+10 XP)' : 'Complete APT (+10 Gym XP)'}
+            {completedToday ? 'APT Done Today' : 'Complete APT Routine'}
           </button>
         </div>
       </div>

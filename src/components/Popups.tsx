@@ -87,7 +87,8 @@ export function VideosPopup({
       aria-labelledby="videos-popup-title"
       className="glass-dialog overflow-hidden"
     >
-      <div className="flex max-h-[85vh] flex-col">
+      {open && (
+        <div className="flex max-h-[85vh] flex-col">
         <div className="flex items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-4">
           <div>
             <h1 id="videos-popup-title" className="font-display text-lg font-bold text-amber-300">
@@ -196,6 +197,7 @@ export function VideosPopup({
           />
         </div>
       </div>
+      )}
     </dialog>
   );
 }
@@ -247,7 +249,8 @@ export function ProblemsPopup({
       aria-labelledby="problems-popup-title"
       className="glass-dialog overflow-hidden"
     >
-      <div className="flex max-h-[85vh] flex-col">
+      {open && (
+        <div className="flex max-h-[85vh] flex-col">
         <div className="flex items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-4">
           <div>
             <h1 id="problems-popup-title" className="font-display text-lg font-bold text-amber-300">
@@ -371,6 +374,7 @@ export function ProblemsPopup({
           ))}
         </div>
       </div>
+      )}
     </dialog>
   );
 }
@@ -416,7 +420,8 @@ export function SettingsPopup({
       aria-labelledby="settings-popup-title"
       className="glass-dialog max-w-lg overflow-hidden"
     >
-      <div className="flex max-h-[85vh] flex-col">
+      {open && (
+        <div className="flex max-h-[85vh] flex-col">
         <div className="flex items-center justify-between border-b border-zinc-800/80 px-5 py-4">
           <h1 id="settings-popup-title" className="font-display text-lg font-bold text-amber-300">
             Animation &amp; Sync Settings
@@ -574,6 +579,7 @@ export function SettingsPopup({
           </form>
         </div>
       </div>
+      )}
     </dialog>
   );
 }
@@ -595,22 +601,24 @@ export function MobilePanelPopup({ open, onClose, title, children }: MobilePanel
       aria-labelledby="mobile-panel-title"
       className="glass-dialog max-w-[94vw] overflow-hidden"
     >
-      <div className="flex max-h-[85dvh] flex-col">
-        <div className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-3">
-          <h1 id="mobile-panel-title" className="font-display text-base font-bold text-amber-300">
-            {title}
-          </h1>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={`Close ${title}`}
-            className="cursor-pointer rounded-xl border border-zinc-700/80 bg-black/50 p-2 text-zinc-300 transition duration-200 hover:rotate-90 hover:border-amber-400 hover:text-amber-300"
-          >
-            <X className="h-4 w-4" />
-          </button>
+      {open && (
+        <div className="flex max-h-[85dvh] flex-col">
+          <div className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-3">
+            <h1 id="mobile-panel-title" className="font-display text-base font-bold text-amber-300">
+              {title}
+            </h1>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Close ${title}`}
+              className="cursor-pointer rounded-xl border border-zinc-700/80 bg-black/50 p-2 text-zinc-300 transition duration-200 hover:rotate-90 hover:border-amber-400 hover:text-amber-300"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
-      </div>
+      )}
     </dialog>
   );
 }

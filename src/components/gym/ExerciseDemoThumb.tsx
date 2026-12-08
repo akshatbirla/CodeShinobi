@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dumbbell } from 'lucide-react';
+import { Dumbbell, Play } from 'lucide-react';
 import type { GymMuscleGroup } from '../../data/gymData';
 
 interface ExerciseDemoThumbProps {
@@ -18,13 +18,25 @@ export function ExerciseDemoThumb({
   staticPreview = false,
 }: ExerciseDemoThumbProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(!staticPreview);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // On mobile: never auto-play thumbnail videos; only load & play when tapped into large detail modal.
+  const isStatic = !large && (staticPreview || isMobile);
+  const [inView, setInView] = useState(!isStatic);
   const [videoFailed, setVideoFailed] = useState(false);
 
-  // In Library (staticPreview), only mount the <video> when near the viewport
-  // so mobile WebView never exceeds its simultaneous video decoder limit.
   useEffect(() => {
-    if (!staticPreview) {
+    if (!isStatic) {
       setInView(true);
       return;
     }
@@ -43,7 +55,24 @@ export function ExerciseDemoThumb({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [staticPreview]);
+  }, [isStatic]);
+
+  // On mobile cards (!large), show a lightweight static first-frame / play badge without heavy decoding
+  if (isMobile && !large) {
+    return (
+      <div
+        ref={containerRef}
+        className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-zinc-800 bg-gradient-to-br from-red-950/30 via-black/75 to-amber-950/20"
+      >
+        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-amber-500/40 bg-black/70 text-amber-300">
+          <Play className="ml-0.5 h-4 w-4" fill="currentColor" />
+        </div>
+        <span className="mt-1 text-[9px] font-semibold uppercase tracking-widest text-zinc-400">
+          Tap for Video
+        </span>
+      </div>
+    );
+  }
 
   if (!videoFailed) {
     return (
@@ -53,10 +82,10 @@ export function ExerciseDemoThumb({
       >
         {inView ? (
           <video
-            src={staticPreview ? `/demos/${slug}.mp4#t=0.01` : `/demos/${slug}.mp4`}
+            src={isStatic ? `/demos/${slug}.mp4#t=0.01` : `/demos/${slug}.mp4`}
             aria-label={name}
-            autoPlay={!staticPreview}
-            loop={!staticPreview}
+            autoPlay={!isStatic}
+            loop={!isStatic}
             muted
             playsInline
             preload="metadata"

@@ -8,7 +8,7 @@ export default defineConfig({
     host: true,
     port: 5173,
     watch: {
-      ignored: ['**/data/**', '**/public/images/avatars/**'],
+      ignored: ['**/data/**', '**/public/images/avatars/**', '**/GYM/**'],
     },
     proxy: {
       '/api': 'http://localhost:3050',

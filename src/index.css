@@ -43,16 +43,12 @@
 /* Glassmorphism surfaces */
 .glass-panel {
   background: linear-gradient(145deg, rgba(18, 16, 22, 0.78), rgba(10, 9, 13, 0.88));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.75);
 }
 
 .glass-card {
   background: linear-gradient(160deg, rgba(22, 18, 24, 0.76), rgba(11, 10, 14, 0.88));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -70,8 +66,6 @@ dialog.glass-dialog {
   border: 1px solid rgba(212, 175, 55, 0.28);
   border-radius: 1.25rem;
   background: linear-gradient(155deg, rgba(17, 14, 20, 0.92), rgba(9, 8, 12, 0.96));
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
   color: #f4f4f5;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88), 0 0 40px rgba(185, 28, 28, 0.16);
   max-width: min(92vw, 920px);
@@ -104,8 +98,6 @@ dialog.glass-dialog:modal {
 
 dialog.glass-dialog::backdrop {
   background: rgba(3, 3, 6, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   overflow: hidden;
   overscroll-behavior: contain;
   opacity: 0;
@@ -558,7 +550,12 @@ dialog.glass-dialog[open]::backdrop {
   animation: charBlink 4s linear infinite;
 }
 .animate-orb-pulse {
-  animation: orbPulse calc(2s * var(--anim-mult)) ease-in-out infinite;
+  animation: none;
+}
+@media (pointer: fine) and (min-width: 768px) {
+  .animate-orb-pulse {
+    animation: orbPulse calc(2s * var(--anim-mult)) ease-in-out infinite;
+  }
 }
 .animate-orb-rotate {
   animation: orbRotate 20s linear infinite;

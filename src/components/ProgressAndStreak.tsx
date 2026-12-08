@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Flame, Trophy, CalendarCheck2, RotateCcw } from 'lucide-react';
 import { TOTAL_ALL_TASKS, TOTAL_DSA_TASKS, TOTAL_JAVA_TASKS } from '../utils/xp';
 
@@ -248,7 +248,7 @@ export function DailyStreakCard({
   );
 }
 
-export function ProgressAndStreak(props: ProgressAndStreakProps) {
+export const ProgressAndStreak = memo(function ProgressAndStreak(props: ProgressAndStreakProps) {
   return (
     <aside className="flex h-full min-h-0 flex-col gap-4">
       <ProgressRingsCard
@@ -268,4 +268,4 @@ export function ProgressAndStreak(props: ProgressAndStreakProps) {
       />
     </aside>
   );
-}
+});

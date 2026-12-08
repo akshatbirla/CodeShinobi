@@ -108,7 +108,7 @@ export function GymAnatomyView({ onOpenExercise }: GymAnatomyViewProps) {
       {/* Muscle Detail Pop-up (appears when pressing Chest, Biceps, etc.) */}
       {popupCard && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-3 backdrop-blur-md"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-3"
           onClick={() => setPopupCard(null)}
         >
           <div
@@ -195,7 +195,7 @@ export function GymAnatomyView({ onOpenExercise }: GymAnatomyViewProps) {
       {/* Lightbox for Enlarged Anatomy Chart */}
       {zoomed && !chartFailed && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4"
           onClick={() => setZoomed(false)}
         >
           <button

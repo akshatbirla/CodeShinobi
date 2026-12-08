@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Flame, Lock, SlidersHorizontal } from 'lucide-react';
 import { MAX_LEVEL, MAX_TOTAL_XP } from '../utils/xp';
 import { GradientText } from './reactbits/GradientText';
@@ -16,7 +17,7 @@ interface TopBarProps {
   onLock: () => void;
 }
 
-export function TopBar({
+export const TopBar = memo(function TopBar({
   level,
   levelXp,
   xpToNext,
@@ -52,10 +53,9 @@ export function TopBar({
         <div className="hidden max-w-md flex-1 items-center gap-2.5 sm:gap-3 lg:flex">
           <div className="relative shrink-0">
             <img
-              key={lastXpGain?.id ?? 'idle'}
               src="/images/exp-orb.png"
               alt="EXP Orb"
-              className={`animate-orb-rotate animate-orb-pulse h-9 w-9 rounded-full object-cover sm:h-10 sm:w-10 ${
+              className={`animate-orb-pulse h-9 w-9 rounded-full object-cover sm:h-10 sm:w-10 ${
                 lastXpGain ? 'animate-orb-gain' : ''
               }`}
             />
@@ -149,4 +149,4 @@ export function TopBar({
       </div>
     </header>
   );
-}
+});

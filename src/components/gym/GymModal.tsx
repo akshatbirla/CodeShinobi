@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { X, Flame, Dumbbell, BookOpen, Activity, BarChart3, Clock, Save, Lock } from 'lucide-react';
+import { X, Flame, Dumbbell, BookOpen, Activity, BarChart3, Clock, Save, Lock, Download } from 'lucide-react';
 import type { GymExercise } from '../../data/gymData';
 import {
-  computeGymLevel,
   computeGymStreak,
+  computeSessionWeightKg,
   getNextWorkoutId,
   getPlannedSlugsForWorkout,
   loadGymAll,
@@ -27,6 +27,11 @@ import { GymExerciseDetailModal } from './GymExerciseDetailModal';
 import { GymLibraryView } from './GymLibraryView';
 import { GymProgressView } from './GymProgressView';
 import { GymTodayView } from './GymTodayView';
+import {
+  getCachedGymVideoCount,
+  TOTAL_GYM_VIDEOS,
+  triggerGymVideoDownload,
+} from '../../utils/offlineVideos';
 
 interface GymModalProps {
   open: boolean;
@@ -100,6 +105,22 @@ export function GymModal({
   const [swMs, setSwMs] = useState(0);
   const [swRunning, setSwRunning] = useState(false);
   const [swLaps, setSwLaps] = useState<number[]>([]);
+  const [cachedVideoCount, setCachedVideoCount] = useState<number>(TOTAL_GYM_VIDEOS);
+  const [downloadingOffline, setDownloadingOffline] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    getCachedGymVideoCount().then(setCachedVideoCount);
+
+    const onSwMsg = (event: MessageEvent) => {
+      if (event.data?.type === 'VIDEO_CACHE_PROGRESS') {
+        setCachedVideoCount(event.data.cached);
+        setDownloadingOffline(event.data.status === 'downloading');
+      }
+    };
+    navigator.serviceWorker?.addEventListener('message', onSwMsg);
+    return () => navigator.serviceWorker?.removeEventListener('message', onSwMsg);
+  }, [open]);
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -151,10 +172,6 @@ export function GymModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, selectedExercise, clockOpen, aptOpen, isClosing]);
 
-  const { level, levelXp } = useMemo(
-    () => computeGymLevel(gymState.totalXp),
-    [gymState.totalXp]
-  );
   const streak = useMemo(() => computeGymStreak(sessions, aptLogs), [sessions, aptLogs]);
 
   if (!open) return null;
@@ -171,11 +188,9 @@ export function GymModal({
       const nextSlugs = exists
         ? prev.activeTickedSlugs.filter((s) => s !== slug)
         : [...prev.activeTickedSlugs, slug];
-      const nextXp = Math.max(0, prev.totalXp + (exists ? -10 : 10));
       const next: GymState = {
         ...prev,
         activeTickedSlugs: nextSlugs,
-        totalXp: nextXp,
       };
       saveGymState(next);
       syncFullBundle({ state: next });
@@ -183,32 +198,42 @@ export function GymModal({
     });
   };
 
-  const handleCompleteWorkout = () => {
-    if (isDayLocked) return;
+  const upsertTodaySession = (
+    tickedSlugs: string[],
+    currentLogs: ExerciseLogsMap
+  ): WorkoutSessionRecord[] => {
     const planned = getPlannedSlugsForWorkout(gymState.currentWorkoutId);
-    const doneSet = new Set(gymState.activeTickedSlugs);
+    const plannedSet = new Set(planned);
+    const doneSet = new Set(tickedSlugs);
     const doneSlugs = planned.filter((s) => doneSet.has(s));
     const missedSlugs = planned.filter((s) => !doneSet.has(s));
-    const bonusXp = 50;
+    const extraSlugs = tickedSlugs.filter((s) => !plannedSet.has(s));
+    const totalWeightKg = computeSessionWeightKg(tickedSlugs, currentLogs);
 
     const record: WorkoutSessionRecord = {
-      id: `${todayStr}-${Date.now()}`,
+      id: `${todayStr}-${gymState.currentWorkoutId}`,
       date: todayStr,
       workoutId: gymState.currentWorkoutId,
       doneSlugs,
       plannedSlugs: planned,
       missedSlugs,
-      xpEarned: doneSlugs.length * 10 + bonusXp,
+      extraSlugs,
+      totalWeightKg,
     };
 
-    const nextSessions = [...sessions, record];
+    const withoutToday = sessions.filter((s) => s.date !== todayStr);
+    return [...withoutToday, record];
+  };
+
+  const handleCompleteWorkout = () => {
+    if (isDayLocked) return;
+    const nextSessions = upsertTodaySession(gymState.activeTickedSlugs, logs);
     setSessions(nextSessions);
     saveWorkoutSessions(nextSessions);
 
     const nextState: GymState = {
       ...gymState,
       currentWorkoutId: getNextWorkoutId(gymState.currentWorkoutId),
-      totalXp: gymState.totalXp + bonusXp,
       lastTrainedDate: todayStr,
       activeTickedSlugs: [],
       lockedDate: todayStr,
@@ -220,6 +245,13 @@ export function GymModal({
 
   const handleSaveAndLockDay = () => {
     if (isDayLocked) return;
+    let nextSessions = sessions;
+    if (gymState.activeTickedSlugs.length > 0) {
+      nextSessions = upsertTodaySession(gymState.activeTickedSlugs, logs);
+      setSessions(nextSessions);
+      saveWorkoutSessions(nextSessions);
+    }
+
     const nextState: GymState = {
       ...gymState,
       lockedDate: todayStr,
@@ -227,7 +259,7 @@ export function GymModal({
     };
     setGymState(nextState);
     saveGymState(nextState);
-    syncFullBundle({ state: nextState });
+    syncFullBundle({ state: nextState, sessions: nextSessions });
   };
 
   const handleMarkRestDay = () => {
@@ -259,6 +291,28 @@ export function GymModal({
     });
   };
 
+  const handleQuickWeightChange = (slug: string, weight: number | null) => {
+    if (isDayLocked) return;
+    setLogs((prev) => {
+      const existing = prev[slug];
+      const prevPr = existing?.prWeight ?? null;
+      const nextPr =
+        weight !== null ? (prevPr !== null ? Math.max(prevPr, weight) : weight) : prevPr;
+      const next: ExerciseLogsMap = {
+        ...prev,
+        [slug]: {
+          lastWeight: weight,
+          lastReps: existing?.lastReps ?? '',
+          prWeight: nextPr,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+      saveExerciseLogs(next);
+      syncFullBundle({ logs: next });
+      return next;
+    });
+  };
+
   const handleToggleAptSlug = (slug: string) => {
     setGymState((prev) => {
       const exists = prev.activeAptSlugs.includes(slug);
@@ -274,14 +328,13 @@ export function GymModal({
 
   const handleCompleteApt = () => {
     if (aptDoneToday) return;
-    const nextLogs = [...aptLogs, { date: todayStr, xpEarned: 10 }];
+    const nextLogs = [...aptLogs, { date: todayStr }];
     setAptLogs(nextLogs);
     saveAptLogs(nextLogs);
 
     setGymState((prev) => {
       const next: GymState = {
         ...prev,
-        totalXp: prev.totalXp + 10,
         activeAptSlugs: [],
       };
       saveGymState(next);
@@ -297,11 +350,9 @@ export function GymModal({
     { id: 'progress', label: 'Progress', icon: BarChart3 },
   ];
 
-  const activeWorkoutSlugs = new Set(getPlannedSlugsForWorkout(gymState.currentWorkoutId));
-
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-md transition-opacity duration-240 sm:p-4 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 transition-opacity duration-240 sm:p-4 ${
         isClosing ? 'opacity-0' : 'opacity-100'
       }`}
       onClick={handleCloseAnimated}
@@ -323,7 +374,7 @@ export function GymModal({
           style={{ backgroundImage: "url('/images/gym-bg.webp')" }}
         />
 
-        {/* Top Gym Header: Mascot + Gym Power Level + Strength Bar + Streak */}
+        {/* Top Gym Header: Logo + Title + Streak + Close */}
         <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/90 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
             <img
@@ -341,43 +392,24 @@ export function GymModal({
             </div>
           </div>
 
-          {/* Gym Power + Strength Bar */}
-          <div className="flex min-w-[180px] max-w-xs flex-1 items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <div className="mb-1 flex items-center justify-between text-[11px]">
-                <span className="font-display font-bold text-amber-300">
-                  Gym Power Lv. {level}
-                </span>
-                <span className="font-mono-num text-zinc-400">{gymState.totalXp} XP</span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full border border-amber-500/30 bg-zinc-900">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${Math.max(4, levelXp)}%`,
-                    background: 'linear-gradient(90deg, #991b1b, #dc2626, #f5c542)',
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1 rounded-full border border-amber-500/30 bg-black/50 px-2.5 py-1 text-xs font-bold text-amber-300">
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1 rounded-full border border-amber-500/30 bg-black/50 px-3 py-1 text-xs font-bold text-amber-300">
               <Flame className="h-3.5 w-3.5" fill="currentColor" />
-              <span className="font-mono-num">{streak}</span>
+              <span className="font-mono-num">{streak}d</span>
             </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={handleCloseAnimated}
-            aria-label="Close Gym System"
-            className="cursor-pointer rounded-xl border border-zinc-700 bg-black/50 p-2 text-zinc-300 transition duration-200 hover:rotate-90 hover:border-amber-400 hover:text-amber-300"
-          >
-            <X className="h-4 w-4" />
-          </button>
+            <button
+              type="button"
+              onClick={handleCloseAnimated}
+              aria-label="Close Gym System"
+              className="cursor-pointer rounded-xl border border-zinc-700 bg-black/50 p-2 text-zinc-300 transition duration-200 hover:rotate-90 hover:border-amber-400 hover:text-amber-300"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </header>
 
-        {/* Sub-navigation Tabs + Clock Button on Right */}
+        {/* Sub-navigation Tabs + Offline & Clock Buttons on Right */}
         <div className="relative z-10 flex items-center justify-between gap-2 border-b border-zinc-800/70 px-4 py-2 sm:px-6">
           <div className="flex flex-wrap gap-1.5">
             {tabs.map((t) => {
@@ -401,25 +433,50 @@ export function GymModal({
             })}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setClockOpen(true)}
-            aria-label="Open Stopwatch and Timer"
-            className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
-              timerRunning || swRunning
-                ? 'border-amber-400/70 bg-amber-500/15 text-amber-200 shadow-[0_0_12px_rgba(245,197,66,0.25)]'
-                : 'border-zinc-800 bg-black/50 text-zinc-300 hover:border-amber-400/60 hover:text-amber-300'
-            }`}
-          >
-            <Clock className="h-3.5 w-3.5 text-amber-400" />
-            <span className="font-mono-num hidden sm:inline">
-              {timerRunning
-                ? formatSeconds(timerLeftSec)
-                : swRunning
-                  ? formatStopwatch(swMs)
-                  : 'Timer'}
-            </span>
-          </button>
+          <div className="flex items-center gap-2">
+            {cachedVideoCount < TOTAL_GYM_VIDEOS && (
+              <button
+                type="button"
+                disabled={downloadingOffline}
+                onClick={() => {
+                  setDownloadingOffline(true);
+                  triggerGymVideoDownload((cached, _total, status) => {
+                    setCachedVideoCount(cached);
+                    setDownloadingOffline(status === 'downloading');
+                  });
+                }}
+                title="Download gym videos for offline"
+                className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-500/25 disabled:opacity-60"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>
+                  {downloadingOffline
+                    ? `Caching ${cachedVideoCount}/${TOTAL_GYM_VIDEOS}`
+                    : `Offline (${cachedVideoCount}/${TOTAL_GYM_VIDEOS})`}
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setClockOpen(true)}
+              aria-label="Open Stopwatch and Timer"
+              className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                timerRunning || swRunning
+                  ? 'border-amber-400/70 bg-amber-500/15 text-amber-200 shadow-[0_0_12px_rgba(245,197,66,0.25)]'
+                  : 'border-zinc-800 bg-black/50 text-zinc-300 hover:border-amber-400/60 hover:text-amber-300'
+              }`}
+            >
+              <Clock className="h-3.5 w-3.5 text-amber-400" />
+              <span className="font-mono-num hidden sm:inline">
+                {timerRunning
+                  ? formatSeconds(timerLeftSec)
+                  : swRunning
+                    ? formatStopwatch(swMs)
+                    : 'Timer'}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Scrollable Inner Content (scrolls for Today/Library; no scrollbar on Anatomy/Progress) */}
@@ -439,6 +496,7 @@ export function GymModal({
               restedToday={restedToday}
               isDayLocked={isDayLocked}
               onToggleExercise={handleToggleExercise}
+              onQuickWeightChange={handleQuickWeightChange}
               onOpenExercise={(ex) => setSelectedExercise(ex)}
               onCompleteWorkout={handleCompleteWorkout}
               onMarkRestDay={handleMarkRestDay}
@@ -458,7 +516,14 @@ export function GymModal({
           )}
 
           {tab === 'library' && (
-            <GymLibraryView logs={logs} onOpenExercise={(ex) => setSelectedExercise(ex)} />
+            <GymLibraryView
+              logs={logs}
+              tickedSlugs={gymState.activeTickedSlugs}
+              isDayLocked={isDayLocked}
+              onToggleExercise={handleToggleExercise}
+              onQuickWeightChange={handleQuickWeightChange}
+              onOpenExercise={(ex) => setSelectedExercise(ex)}
+            />
           )}
 
           {tab === 'anatomy' && (
@@ -466,7 +531,12 @@ export function GymModal({
           )}
 
           {tab === 'progress' && (
-            <GymProgressView sessions={sessions} restDays={restDays} logs={logs} />
+            <GymProgressView
+              sessions={sessions}
+              restDays={restDays}
+              logs={logs}
+              activeTodaySlugs={gymState.activeTickedSlugs}
+            />
           )}
         </div>
 
@@ -498,9 +568,7 @@ export function GymModal({
               ? gymState.activeTickedSlugs.includes(selectedExercise.slug)
               : false
           }
-          canTick={
-            selectedExercise && !isDayLocked ? activeWorkoutSlugs.has(selectedExercise.slug) : false
-          }
+          canTick={Boolean(selectedExercise) && !isDayLocked}
           onToggleTick={handleToggleExercise}
           onSaveLog={handleSaveLog}
           onClose={() => setSelectedExercise(null)}

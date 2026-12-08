@@ -16,6 +16,7 @@ interface GymTodayViewProps {
   restedToday: boolean;
   isDayLocked: boolean;
   onToggleExercise: (slug: string) => void;
+  onQuickWeightChange: (slug: string, weight: number | null) => void;
   onOpenExercise: (ex: GymExercise) => void;
   onCompleteWorkout: () => void;
   onMarkRestDay: () => void;
@@ -36,6 +37,7 @@ export function GymTodayView({
   restedToday,
   isDayLocked,
   onToggleExercise,
+  onQuickWeightChange,
   onOpenExercise,
   onCompleteWorkout,
   onMarkRestDay,
@@ -48,10 +50,12 @@ export function GymTodayView({
     ? EXERCISE_BY_SLUG.get(workout.coreFinisherSlug)
     : undefined;
 
-  const totalPlanned = workout.exerciseSlugs.length + (coreEx ? 1 : 0);
-  const doneCount =
-    workout.exerciseSlugs.filter((s) => tickedSet.has(s)).length +
-    (coreEx && tickedSet.has(coreEx.slug) ? 1 : 0);
+  const plannedSet = new Set(
+    coreEx ? [...workout.exerciseSlugs, coreEx.slug] : workout.exerciseSlugs
+  );
+  const totalPlanned = plannedSet.size;
+  const doneCount = Array.from(plannedSet).filter((s) => tickedSet.has(s)).length;
+  const extraCount = tickedSlugs.filter((s) => !plannedSet.has(s)).length;
 
   return (
     <div className="space-y-4">
@@ -103,7 +107,7 @@ export function GymTodayView({
               className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-red-800 via-red-700 to-amber-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg transition hover:brightness-110 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
-              {isDayLocked ? 'Saved for Today' : 'Complete Workout (+50 XP)'}
+              {isDayLocked ? 'Saved for Today' : 'Complete Workout'}
             </button>
           </div>
         </div>
@@ -129,7 +133,8 @@ export function GymTodayView({
             ))}
           </div>
           <span className="font-mono-num text-xs text-amber-300">
-            {doneCount}/{totalPlanned} exercises ticked
+            {doneCount}/{totalPlanned} done
+            {extraCount > 0 ? ` (+${extraCount} extra)` : ''}
           </span>
         </div>
       </div>
@@ -166,16 +171,33 @@ export function GymTodayView({
                 <p className="text-[10px] text-zinc-400">{ex.target}</p>
               </div>
 
-              <div className="mt-2 flex items-center justify-between border-t border-zinc-800/80 pt-2">
-                <span className="font-mono-num text-[10px] text-zinc-400">
-                  {log?.lastWeight ? `${log.lastWeight}kg` : 'Tap for cues'}
-                </span>
+              {/* Per-exercise weight input + tick box */}
+              <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-zinc-800/80 pt-2">
+                <div className="flex items-center gap-1">
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    disabled={isDayLocked}
+                    value={log?.lastWeight ?? ''}
+                    onChange={(e) => {
+                      const val = e.target.value.trim();
+                      const num = val === '' ? null : Number(val);
+                      onQuickWeightChange(slug, num !== null && !Number.isNaN(num) ? num : null);
+                    }}
+                    placeholder="kg"
+                    aria-label={`${ex.name} weight in kg`}
+                    className="w-14 rounded-lg border border-zinc-700/80 bg-black/70 px-1.5 py-1 text-center font-mono-num text-[11px] text-amber-200 placeholder-zinc-500 outline-none focus:border-amber-400 disabled:opacity-60"
+                  />
+                  <span className="text-[10px] text-zinc-500">kg</span>
+                </div>
+
                 <button
                   type="button"
                   disabled={isDayLocked}
                   onClick={() => onToggleExercise(slug)}
                   aria-label={`Mark ${ex.name} complete`}
-                  className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border disabled:cursor-not-allowed disabled:opacity-60 ${
+                  className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-lg border disabled:cursor-not-allowed disabled:opacity-60 ${
                     checked
                       ? 'border-amber-400 bg-gradient-to-br from-red-700 to-amber-500 text-white'
                       : 'border-zinc-600 bg-black/60 hover:border-amber-400'

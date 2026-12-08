@@ -1,22 +1,7 @@
-const CACHE_NAME = 'codeshinobi-media-v5';
+const APP_CACHE = 'codeshinobi-app-v6';
+const MEDIA_CACHE = 'codeshinobi-media';
 
-const CORE_ASSETS = [
-  '/',
-  '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/muscle-anatomy.webp',
-  '/images/main-bg.webp',
-  '/images/gym-bg.webp',
-  '/images/gym-logo.webp',
-  '/images/avatar-bg.jpg',
-  '/images/logo.png',
-  '/images/exp-orb.png',
-  '/images/katana.png',
-  '/images/icon-avatar.webp',
-  '/images/icon-progress.webp',
-  '/images/icon-quest.webp',
-  '/images/icon-streak.webp',
-];
+const APP_SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 const DEMO_SLUGS = [
   'flat-barbell-bench-press',
@@ -66,48 +51,99 @@ const DEMO_SLUGS = [
   'pelvic-tilts',
 ];
 
-async function precacheInBatches(urls, batchSize = 4) {
-  const cache = await caches.open(CACHE_NAME);
-  for (let i = 0; i < urls.length; i += batchSize) {
-    const batch = urls.slice(i, i + batchSize);
-    await Promise.all(
-      batch.map(async (url) => {
-        try {
-          const existing = await cache.match(url, { ignoreSearch: true });
-          if (existing) return;
-          const res = await fetch(url);
-          if (res && res.status === 200) {
-            await cache.put(url, res);
+let downloadingVideos = false;
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function broadcastProgress(cached, total, status) {
+  const clients = await self.clients.matchAll({ type: 'window' });
+  for (const client of clients) {
+    client.postMessage({ type: 'VIDEO_CACHE_PROGRESS', cached, total, status });
+  }
+}
+
+async function downloadVideosInBatches(batchSize = 2) {
+  if (downloadingVideos) return;
+  downloadingVideos = true;
+  const urls = DEMO_SLUGS.map((s) => `/demos/${s}.mp4`);
+  const total = urls.length;
+
+  try {
+    const cache = await caches.open(MEDIA_CACHE);
+    let cachedCount = 0;
+
+    for (const url of urls) {
+      if (await cache.match(url, { ignoreSearch: true })) {
+        cachedCount += 1;
+      }
+    }
+    await broadcastProgress(cachedCount, total, cachedCount === total ? 'done' : 'downloading');
+    if (cachedCount === total) {
+      downloadingVideos = false;
+      return;
+    }
+
+    for (let i = 0; i < urls.length; i += batchSize) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        await broadcastProgress(cachedCount, total, 'paused');
+        downloadingVideos = false;
+        return;
+      }
+
+      const batch = urls.slice(i, i + batchSize);
+      await Promise.all(
+        batch.map(async (url) => {
+          try {
+            const existing = await cache.match(url, { ignoreSearch: true });
+            if (existing) return;
+            const res = await fetch(url);
+            if (res && res.status === 200) {
+              await cache.put(url, res);
+              cachedCount += 1;
+            }
+          } catch {
+            // Pause gracefully on network error
           }
-        } catch {
-          // Ignore single-item failure when offline
-        }
-      })
-    );
+        })
+      );
+
+      await broadcastProgress(cachedCount, total, cachedCount >= total ? 'done' : 'downloading');
+      await sleep(250);
+    }
+  } finally {
+    downloadingVideos = false;
   }
 }
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(['/', '/manifest.webmanifest', '/icons/icon-192.png']))
+      .open(APP_CACHE)
+      .then((cache) => cache.addAll(APP_SHELL))
       .catch(() => {})
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
+  // Delete only old APP caches; never delete MEDIA_CACHE (codeshinobi-media)
   event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
-      await self.clients.claim();
-      // Background download all core images + all 45 compressed gym videos (~3 MB total)
-      const allUrls = [...CORE_ASSETS, ...DEMO_SLUGS.map((s) => `/demos/${s}.mp4`)];
-      precacheInBatches(allUrls, 4);
-    })()
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((k) => k !== APP_CACHE && k !== MEDIA_CACHE)
+          .map((k) => caches.delete(k))
+      )
+    )
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'START_VIDEO_DOWNLOAD') {
+    const batchSize = event.data.batchSize === 4 ? 4 : 2;
+    event.waitUntil(downloadVideosInBatches(batchSize));
+  }
 });
 
 self.addEventListener('fetch', (event) => {
@@ -118,21 +154,16 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.well-known/')) return;
 
-  const isMedia =
-    url.pathname.startsWith('/demos/') ||
-    url.pathname.startsWith('/images/') ||
-    url.pathname.startsWith('/icons/') ||
-    url.pathname === '/muscle-anatomy.webp' ||
-    url.pathname.startsWith('/assets/');
-
-  if (isMedia) {
+  // Gym demo videos -> long-lived MEDIA_CACHE (cache-first)
+  if (url.pathname.startsWith('/demos/')) {
     event.respondWith(
-      caches.open(CACHE_NAME).then(async (cache) => {
+      caches.open(MEDIA_CACHE).then(async (cache) => {
         const cached = await cache.match(req, { ignoreSearch: true });
         if (cached) return cached;
 
         const networkRes = await fetch(req);
-        if (networkRes && networkRes.status === 200) {
+        const ct = networkRes?.headers?.get('content-type') || '';
+        if (networkRes && networkRes.status === 200 && !ct.includes('text/html')) {
           cache.put(req, networkRes.clone());
         }
         return networkRes;
@@ -141,13 +172,38 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // App images, icons, anatomy, and hashed Vite JS/CSS -> versioned APP_CACHE (cache-first)
+  const isAppAsset =
+    url.pathname.startsWith('/images/') ||
+    url.pathname.startsWith('/icons/') ||
+    url.pathname === '/muscle-anatomy.webp' ||
+    url.pathname.startsWith('/assets/');
+
+  if (isAppAsset) {
+    event.respondWith(
+      caches.open(APP_CACHE).then(async (cache) => {
+        const cached = await cache.match(req, { ignoreSearch: true });
+        if (cached) return cached;
+
+        const networkRes = await fetch(req);
+        const ct = networkRes?.headers?.get('content-type') || '';
+        if (networkRes && networkRes.status === 200 && !ct.includes('text/html')) {
+          cache.put(req, networkRes.clone());
+        }
+        return networkRes;
+      })
+    );
+    return;
+  }
+
+  // Navigation / HTML: Network-first with offline cache fallback
   if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/manifest.webmanifest') {
     event.respondWith(
       fetch(req)
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+            caches.open(APP_CACHE).then((c) => c.put(req, copy));
           }
           return res;
         })

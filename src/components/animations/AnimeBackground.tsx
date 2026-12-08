@@ -37,24 +37,24 @@ export function AnimeBackground({ windSpeed, reduceMotion }: AnimeBackgroundProp
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#070709]"
     >
+      {/* Subtle Crimson Code Throne Strategy background (minimal visibility) */}
+      <div
+        className="absolute inset-0 bg-cover bg-center opacity-[0.12]"
+        style={{ backgroundImage: "url('/images/main-bg.webp')" }}
+      />
+
       {/* Night sky gradient + subtle crimson & gold ambient aura */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 38%, rgba(127, 29, 29, 0.22) 0%, rgba(17, 12, 18, 0.45) 45%, rgba(7, 7, 9, 0.85) 85%)',
+            'radial-gradient(circle at 50% 38%, rgba(127, 29, 29, 0.22) 0%, rgba(17, 12, 18, 0.55) 42%, #070709 82%)',
         }}
-      />
-
-      {/* Crimson Code Throne Strategy background */}
-      <div
-        className="absolute inset-0 bg-cover bg-center opacity-35"
-        style={{ backgroundImage: "url('/images/main-bg.webp')" }}
       />
 
       {/* Subtle anime moon/halo glow behind center */}
       <div
-        className="absolute left-1/2 top-1/3 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-3xl"
+        className="absolute left-1/2 top-1/3 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25"
         style={{
           background:
             'radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, rgba(185, 28, 28, 0.18) 45%, transparent 72%)',

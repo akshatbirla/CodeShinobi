@@ -9,7 +9,6 @@ import { getLocalDateStr, shiftDateStr } from './xp';
 
 export interface GymState {
   currentWorkoutId: WorkoutId;
-  totalXp: number;
   streak: number;
   lastTrainedDate: string | null;
   activeTickedSlugs: string[];
@@ -33,12 +32,12 @@ export interface WorkoutSessionRecord {
   doneSlugs: string[];
   plannedSlugs: string[];
   missedSlugs: string[];
-  xpEarned: number;
+  extraSlugs?: string[];
+  totalWeightKg?: number;
 }
 
 export interface AptLogRecord {
   date: string;
-  xpEarned: number;
 }
 
 const KEYS = {
@@ -51,7 +50,6 @@ const KEYS = {
 
 const DEFAULT_GYM_STATE: GymState = {
   currentWorkoutId: 'P1',
-  totalXp: 0,
   streak: 0,
   lastTrainedDate: null,
   activeTickedSlugs: [],
@@ -127,15 +125,6 @@ export function getNextWorkoutId(current: WorkoutId): WorkoutId {
   return ROTATION_ORDER[(idx + 1) % ROTATION_ORDER.length];
 }
 
-export function computeGymLevel(totalXp: number) {
-  const safeXp = Math.max(0, totalXp);
-  return {
-    level: Math.floor(safeXp / 100) + 1,
-    levelXp: safeXp % 100,
-    xpToNext: 100 - (safeXp % 100),
-  };
-}
-
 export function computeGymStreak(
   sessions: WorkoutSessionRecord[],
   aptLogs: AptLogRecord[]
@@ -164,10 +153,31 @@ export function getWeekStartDateStr(): string {
   return getLocalDateStr(mon);
 }
 
-export function computeWeeklyStats(sessions: WorkoutSessionRecord[]) {
+export function computeSessionWeightKg(slugs: string[], logs: ExerciseLogsMap): number {
+  let total = 0;
+  for (const slug of slugs) {
+    const w = logs[slug]?.lastWeight;
+    const ex = EXERCISE_BY_SLUG.get(slug);
+    if (typeof w === 'number' && w > 0) {
+      total += w * (ex?.setsCount ?? 1);
+    }
+  }
+  return Math.round(total);
+}
+
+export function computeWeeklyStats(
+  sessions: WorkoutSessionRecord[],
+  activeTodaySlugs: string[] = []
+) {
   const weekStart = getWeekStartDateStr();
+  const todayStr = getLocalDateStr();
   const thisWeek = sessions.filter((s) => s.date >= weekStart);
-  const daysTrained = new Set(thisWeek.map((s) => s.date)).size;
+  const hasTodaySession = thisWeek.some((s) => s.date === todayStr);
+
+  const attendedDates = new Set(thisWeek.map((s) => s.date));
+  if (!hasTodaySession && activeTodaySlugs.length > 0) {
+    attendedDates.add(todayStr);
+  }
 
   const muscleSets: Record<GymMuscleGroup, number> = {
     Chest: 0,
@@ -180,8 +190,23 @@ export function computeWeeklyStats(sessions: WorkoutSessionRecord[]) {
     APT: 0,
   };
 
+  let weeklyLoadKg = 0;
+
   for (const session of thisWeek) {
-    for (const slug of session.doneSlugs) {
+    weeklyLoadKg += session.totalWeightKg ?? 0;
+    const allDone = Array.from(
+      new Set([...session.doneSlugs, ...(session.extraSlugs ?? [])])
+    );
+    for (const slug of allDone) {
+      const ex = EXERCISE_BY_SLUG.get(slug);
+      if (ex) {
+        muscleSets[ex.muscleGroup] += ex.setsCount;
+      }
+    }
+  }
+
+  if (!hasTodaySession && activeTodaySlugs.length > 0) {
+    for (const slug of activeTodaySlugs) {
       const ex = EXERCISE_BY_SLUG.get(slug);
       if (ex) {
         muscleSets[ex.muscleGroup] += ex.setsCount;
@@ -190,9 +215,10 @@ export function computeWeeklyStats(sessions: WorkoutSessionRecord[]) {
   }
 
   return {
-    daysTrained,
+    daysTrained: attendedDates.size,
     thisWeekSessions: thisWeek,
     muscleSets,
+    weeklyLoadKg,
   };
 }
 

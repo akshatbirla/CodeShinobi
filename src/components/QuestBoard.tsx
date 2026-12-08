@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from 'react';
+import { memo, useMemo, useState, type MouseEvent } from 'react';
 import {
   ChevronDown,
   ExternalLink,
@@ -58,7 +58,7 @@ function AnimatedCheckbox({
   );
 }
 
-export function QuestBoard({ completedSet, onToggleTask, shakenCardId }: QuestBoardProps) {
+export const QuestBoard = memo(function QuestBoard({ completedSet, onToggleTask, shakenCardId }: QuestBoardProps) {
   const [selectedStage, setSelectedStage] = useState<number | 'all'>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'java' | 'dsa'>('all');
   const [search, setSearch] = useState('');
@@ -465,4 +465,4 @@ export function QuestBoard({ completedSet, onToggleTask, shakenCardId }: QuestBo
       </div>
     </section>
   );
-}
+});

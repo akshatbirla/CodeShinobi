@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, Trophy } from 'lucide-react';
+import { Search, Trophy, Check } from 'lucide-react';
 import { GYM_EXERCISES, type GymExercise, type GymMuscleGroup } from '../../data/gymData';
 import type { ExerciseLogsMap } from '../../utils/gymStorage';
 import { ExerciseDemoThumb } from './ExerciseDemoThumb';
@@ -7,6 +7,10 @@ import { MuscleIcon } from './MuscleIcons';
 
 interface GymLibraryViewProps {
   logs: ExerciseLogsMap;
+  tickedSlugs: string[];
+  isDayLocked: boolean;
+  onToggleExercise: (slug: string) => void;
+  onQuickWeightChange: (slug: string, weight: number | null) => void;
   onOpenExercise: (ex: GymExercise) => void;
 }
 
@@ -21,9 +25,17 @@ const MUSCLE_GROUPS: GymMuscleGroup[] = [
   'APT',
 ];
 
-export function GymLibraryView({ logs, onOpenExercise }: GymLibraryViewProps) {
+export function GymLibraryView({
+  logs,
+  tickedSlugs,
+  isDayLocked,
+  onToggleExercise,
+  onQuickWeightChange,
+  onOpenExercise,
+}: GymLibraryViewProps) {
   const [search, setSearch] = useState('');
   const [selectedMuscle, setSelectedMuscle] = useState<GymMuscleGroup | 'All'>('All');
+  const tickedSet = useMemo(() => new Set(tickedSlugs), [tickedSlugs]);
 
   const grouped = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -104,43 +116,88 @@ export function GymLibraryView({ logs, onOpenExercise }: GymLibraryViewProps) {
               </span>
             </div>
 
-            {/* Compact Card Grid like Today section */}
+            {/* Compact Card Grid with static first-frame preview, per-exercise weight & today tick */}
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {group.items.map((ex) => {
                 const log = logs[ex.slug];
+                const checked = tickedSet.has(ex.slug);
                 return (
-                  <button
+                  <div
                     key={ex.slug}
-                    type="button"
-                    onClick={() => onOpenExercise(ex)}
-                    className="glass-card flex cursor-pointer flex-col justify-between rounded-2xl p-2.5 text-left"
+                    className={`glass-card flex flex-col justify-between rounded-2xl p-2.5 text-left ${
+                      checked ? 'border-amber-500/50 bg-amber-950/15' : ''
+                    }`}
                   >
-                    <div>
+                    <div
+                      onClick={() => onOpenExercise(ex)}
+                      className="cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') onOpenExercise(ex);
+                      }}
+                    >
                       <ExerciseDemoThumb
                         slug={ex.slug}
                         name={ex.name}
                         muscleGroup={ex.muscleGroup}
                         staticPreview
                       />
-                      <h4 className="mt-2 line-clamp-2 text-xs font-bold text-zinc-100 sm:text-sm">
-                        {ex.name}
-                      </h4>
+                      <div className="mt-2 flex items-start justify-between gap-1">
+                        <h4 className="line-clamp-2 text-xs font-bold text-zinc-100 sm:text-sm">
+                          {ex.name}
+                        </h4>
+                        {log?.prWeight !== null && log?.prWeight !== undefined && (
+                          <span className="flex shrink-0 items-center gap-0.5 font-mono-num text-[10px] font-semibold text-amber-300">
+                            <Trophy className="h-2.5 w-2.5" />
+                            {log.prWeight}
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-0.5 font-mono-num text-[11px] text-amber-300">
                         {ex.setsReps}
                       </p>
                       <p className="text-[10px] text-zinc-400">{ex.target}</p>
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between border-t border-zinc-800/80 pt-1.5 text-[10px]">
-                      <span className="text-zinc-500">Tap for cues</span>
-                      {log?.prWeight !== null && log?.prWeight !== undefined && (
-                        <span className="flex items-center gap-1 font-mono-num font-semibold text-amber-300">
-                          <Trophy className="h-3 w-3" />
-                          {log.prWeight}kg
-                        </span>
-                      )}
+                    <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-zinc-800/80 pt-2">
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number"
+                          step="0.5"
+                          min="0"
+                          disabled={isDayLocked}
+                          value={log?.lastWeight ?? ''}
+                          onChange={(e) => {
+                            const val = e.target.value.trim();
+                            const num = val === '' ? null : Number(val);
+                            onQuickWeightChange(
+                              ex.slug,
+                              num !== null && !Number.isNaN(num) ? num : null
+                            );
+                          }}
+                          placeholder="kg"
+                          aria-label={`${ex.name} weight in kg`}
+                          className="w-12 rounded-lg border border-zinc-700/80 bg-black/70 px-1.5 py-1 text-center font-mono-num text-[11px] text-amber-200 placeholder-zinc-500 outline-none focus:border-amber-400 disabled:opacity-60"
+                        />
+                        <span className="text-[10px] text-zinc-500">kg</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={isDayLocked}
+                        onClick={() => onToggleExercise(ex.slug)}
+                        aria-label={`Mark ${ex.name} done today`}
+                        className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-lg border disabled:cursor-not-allowed disabled:opacity-60 ${
+                          checked
+                            ? 'border-amber-400 bg-gradient-to-br from-red-700 to-amber-500 text-white'
+                            : 'border-zinc-600 bg-black/60 hover:border-amber-400'
+                        }`}
+                      >
+                        {checked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                      </button>
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>

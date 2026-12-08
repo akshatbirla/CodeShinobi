@@ -19,7 +19,7 @@ async function startServer() {
         middlewareMode: true,
         host: true,
         watch: {
-          ignored: ['**/data/**', '**/public/images/avatars/**'],
+          ignored: ['**/data/**', '**/public/images/avatars/**', '**/GYM/**'],
         },
       },
       appType: 'spa',

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { X, Check, AlertTriangle, Trophy, Save } from 'lucide-react';
 import type { GymExercise } from '../../data/gymData';
 import type { ExerciseLogEntry } from '../../utils/gymStorage';
@@ -23,11 +23,18 @@ export function GymExerciseDetailModal({
   onSaveLog,
   onClose,
 }: GymExerciseDetailModalProps) {
-  const [weightInput, setWeightInput] = useState(
-    log?.lastWeight !== null && log?.lastWeight !== undefined ? String(log.lastWeight) : ''
-  );
-  const [repsInput, setRepsInput] = useState(log?.lastReps || '');
+  const [weightInput, setWeightInput] = useState('');
+  const [repsInput, setRepsInput] = useState('');
   const [savedToast, setSavedToast] = useState(false);
+
+  // Sync inputs whenever a different exercise is opened
+  useEffect(() => {
+    setWeightInput(
+      log?.lastWeight !== null && log?.lastWeight !== undefined ? String(log.lastWeight) : ''
+    );
+    setRepsInput(log?.lastReps || '');
+    setSavedToast(false);
+  }, [exercise?.slug, log?.lastWeight, log?.lastReps]);
 
   if (!exercise) return null;
 
@@ -47,7 +54,7 @@ export function GymExerciseDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-3 backdrop-blur-md"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-3"
       onClick={onClose}
     >
       <div
@@ -123,7 +130,9 @@ export function GymExerciseDetailModal({
 
         {/* Weight + Reps Logger */}
         <form onSubmit={handleSave} className="mt-3 rounded-xl border border-zinc-800 bg-black/45 p-3">
-          <p className="mb-2 text-xs font-semibold text-zinc-300">Log Set (saves PR)</p>
+          <p className="mb-2 text-xs font-semibold text-zinc-300">
+            Log {exercise.name} (Weight &amp; Reps)
+          </p>
           <div className="grid grid-cols-2 gap-2">
             <input
               type="number"
@@ -148,7 +157,7 @@ export function GymExerciseDetailModal({
               className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
             >
               <Save className="h-3.5 w-3.5" />
-              {savedToast ? 'Saved!' : 'Save Log'}
+              {savedToast ? 'Saved!' : 'Save Weight'}
             </button>
 
             {canTick && onToggleTick && (
@@ -162,7 +171,7 @@ export function GymExerciseDetailModal({
                 }`}
               >
                 <Check className="h-3.5 w-3.5" />
-                {isTicked ? 'Completed (+10 XP)' : 'Mark Done (+10 XP)'}
+                {isTicked ? 'Done Today' : 'Mark Done'}
               </button>
             )}
           </div>

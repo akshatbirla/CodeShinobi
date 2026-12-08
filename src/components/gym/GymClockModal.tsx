@@ -99,7 +99,7 @@ export function GymClockModal({
 
   return (
     <div
-      className={`fixed inset-0 z-[75] flex items-center justify-center bg-black/75 p-3 backdrop-blur-md transition-opacity duration-200 ${
+      className={`fixed inset-0 z-[75] flex items-center justify-center bg-black/75 p-3 transition-opacity duration-200 ${
         closing ? 'opacity-0' : 'opacity-100'
       }`}
       onClick={handleClose}

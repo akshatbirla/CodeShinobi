@@ -48,7 +48,7 @@ export function LevelUpBeam({ levelUpLevel, reduceMotion = false }: LevelUpBeamP
       {!reduceMotion && (
         <>
           {/* White vertical beam rising from the bottom of the panel */}
-          <div className="animate-beam-rise absolute bottom-0 left-1/2 h-full w-[55%] -translate-x-1/2 bg-[linear-gradient(to_top,rgba(255,255,255,0.95),rgba(255,255,255,0.55)_55%,rgba(255,255,255,0))] blur-[6px]" />
+          <div className="animate-beam-rise absolute bottom-0 left-1/2 h-full w-[55%] -translate-x-1/2 bg-[linear-gradient(to_top,rgba(255,255,255,0.95),rgba(255,255,255,0.55)_55%,rgba(255,255,255,0))]" />
 
           {/* Brief white flash at the peak of the rise */}
           <div className="animate-beam-flash absolute inset-0 bg-white" />

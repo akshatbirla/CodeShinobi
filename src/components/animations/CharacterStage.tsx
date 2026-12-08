@@ -87,7 +87,7 @@ export function CharacterStage({
           />
           Akshat&apos;s Avatar
         </span>
-        <span className="rounded-full border border-amber-500/40 bg-black/60 px-2 py-0.5 font-mono-num text-[11px] text-amber-200 backdrop-blur-sm">
+        <span className="rounded-full border border-amber-500/40 bg-black/60 px-2 py-0.5 font-mono-num text-[11px] text-amber-200">
           <ShinyText>
             Lv. {displayedLevel} / {MAX_LEVEL}
           </ShinyText>
@@ -106,25 +106,16 @@ export function CharacterStage({
 
       {/* Avatar framed cleanly at natural aspect ratio with zero cropping */}
       <div className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl border border-amber-500/20 bg-black/25 p-1.5">
-        <div className={`animate-char-float relative flex h-full max-h-full items-center justify-center ${poseClass}`}>
-          <div className="animate-char-breathe flex h-full items-center justify-center">
-            <div className="animate-char-wind relative flex h-full items-center justify-center">
-              <img
-                src={avatarSrc}
-                onError={(e) => {
-                  e.currentTarget.src = '/images/character.png';
-                }}
-                alt={`Akshat Level ${displayedLevel} Avatar`}
-                className="h-full w-auto max-w-[300px] select-none rounded-lg object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.9)] sm:max-w-[330px]"
-                draggable={false}
-              />
-              {/* Subtle periodic blink shadow over eyes */}
-              <div
-                aria-hidden="true"
-                className="animate-char-blink pointer-events-none absolute left-1/2 top-[13%] h-2.5 w-10 -translate-x-1/2 rounded-full bg-[#3a231c]/70 blur-[1px]"
-              />
-            </div>
-          </div>
+        <div className={`relative flex h-full max-h-full items-center justify-center ${poseClass}`}>
+          <img
+            src={avatarSrc}
+            onError={(e) => {
+              e.currentTarget.src = '/images/character.png';
+            }}
+            alt={`Akshat Level ${displayedLevel} Avatar`}
+            className="h-full w-auto max-w-[300px] select-none rounded-lg object-contain sm:max-w-[330px]"
+            draggable={false}
+          />
         </div>
       </div>
 
