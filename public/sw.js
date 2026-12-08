@@ -1,4 +1,4 @@
-const APP_CACHE = 'codeshinobi-app-v6';
+const APP_CACHE = 'codeshinobi-app-v7';
 const MEDIA_CACHE = 'codeshinobi-media';
 
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png'];
@@ -154,8 +154,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.well-known/')) return;
 
-  // Gym demo videos -> long-lived MEDIA_CACHE (cache-first)
-  if (url.pathname.startsWith('/demos/')) {
+  // Gym demo thumbnails -> APP_CACHE; Gym demo videos -> long-lived MEDIA_CACHE
+  if (url.pathname.startsWith('/demos/') && !url.pathname.startsWith('/demos/thumbs/')) {
     event.respondWith(
       caches.open(MEDIA_CACHE).then(async (cache) => {
         const cached = await cache.match(req, { ignoreSearch: true });
@@ -174,6 +174,7 @@ self.addEventListener('fetch', (event) => {
 
   // App images, icons, anatomy, and hashed Vite JS/CSS -> versioned APP_CACHE (cache-first)
   const isAppAsset =
+    url.pathname.startsWith('/demos/thumbs/') ||
     url.pathname.startsWith('/images/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname === '/muscle-anatomy.webp' ||
