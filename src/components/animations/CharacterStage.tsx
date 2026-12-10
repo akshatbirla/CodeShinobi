@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { User } from 'lucide-react';
 import { MAX_LEVEL, MAX_TOTAL_XP } from '../../utils/xp';
 import { ShinyText } from '../reactbits/ShinyText';
 import { LevelUpBeam } from './LevelUpBeam';
@@ -80,11 +81,7 @@ export function CharacterStage({
       {/* Top badge */}
       <div className="relative z-10 flex w-full items-center justify-between gap-3 px-1 pb-1.5 text-[11px] uppercase tracking-widest text-zinc-300">
         <span className="flex items-center gap-1.5 font-semibold text-amber-300 drop-shadow">
-          <img
-            src="/images/icon-avatar.webp"
-            alt=""
-            className="h-5 w-5 rounded-md object-cover shadow-[0_0_8px_rgba(245,197,66,0.35)]"
-          />
+          <User className="h-4 w-4 text-amber-400" />
           Akshat&apos;s Avatar
         </span>
         <span className="rounded-full border border-amber-500/40 bg-black/60 px-2 py-0.5 font-mono-num text-[11px] text-amber-200">
@@ -110,7 +107,7 @@ export function CharacterStage({
           <img
             src={avatarSrc}
             onError={(e) => {
-              e.currentTarget.src = '/images/character.png';
+              e.currentTarget.src = '/images/avatars/level-001.webp';
             }}
             alt={`Akshat Level ${displayedLevel} Avatar`}
             className="h-full w-auto max-w-[300px] select-none rounded-lg object-contain sm:max-w-[330px]"

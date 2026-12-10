@@ -48,7 +48,7 @@ export const FloatingDock = memo(function FloatingDock({
           type="button"
           onClick={() => triggerPulse('videos', onOpenVideos)}
           aria-label="Open Telusko Videos List"
-          className={`glass-panel flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-red-500/45 text-red-300 shadow-lg transition duration-200 hover:scale-110 hover:border-amber-400 hover:text-amber-300 active:scale-95 ${
+          className={`glass-panel flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-amber-500/40 text-amber-300 shadow-lg transition duration-200 hover:scale-110 hover:border-amber-400 hover:text-amber-200 active:scale-95 ${
             pulsed === 'videos' ? 'scale-110 ring-2 ring-amber-400' : ''
           }`}
         >
@@ -80,7 +80,7 @@ export const FloatingDock = memo(function FloatingDock({
           type="button"
           onClick={() => triggerPulse('problems', onOpenProblems)}
           aria-label="Open NeetCode 250 Problems"
-          className={`glass-panel flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-amber-500/45 text-amber-300 shadow-lg transition duration-200 hover:scale-110 hover:border-red-400 hover:text-red-200 active:scale-95 ${
+          className={`glass-panel flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-amber-500/40 text-amber-300 shadow-lg transition duration-200 hover:scale-110 hover:border-amber-400 hover:text-amber-200 active:scale-95 ${
             pulsed === 'problems' ? 'scale-110 ring-2 ring-amber-400' : ''
           }`}
         >
@@ -115,7 +115,7 @@ export const FloatingDock = memo(function FloatingDock({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Open NeetCode 250 Roadmap"
-          className="glass-panel flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-700 text-zinc-200 shadow-lg transition duration-200 hover:scale-110 hover:border-amber-400 hover:text-amber-300 active:scale-95"
+          className="glass-panel flex h-11 w-11 items-center justify-center rounded-xl border border-amber-500/40 text-amber-300 shadow-lg transition duration-200 hover:scale-110 hover:border-amber-400 hover:text-amber-200 active:scale-95"
         >
           <MapIcon className="h-5 w-5" />
         </a>
@@ -136,7 +136,7 @@ export const FloatingDock = memo(function FloatingDock({
           type="button"
           onClick={() => triggerPulse('gym', onOpenGym)}
           aria-label="Open Gym System"
-          className={`glass-panel flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-red-600/55 text-red-400 shadow-lg transition duration-200 hover:scale-110 hover:border-amber-400 hover:text-amber-300 active:scale-95 ${
+          className={`glass-panel flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-amber-500/40 text-amber-300 shadow-lg transition duration-200 hover:scale-110 hover:border-amber-400 hover:text-amber-200 active:scale-95 ${
             pulsed === 'gym' ? 'scale-110 ring-2 ring-amber-400' : ''
           }`}
         >

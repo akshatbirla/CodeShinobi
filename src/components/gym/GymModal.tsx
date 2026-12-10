@@ -367,11 +367,14 @@ export function GymModal({
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Subtle Gym Background */}
+        {/* Subtle White-Tinted Gym Gradient Background */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-30"
-          style={{ backgroundImage: "url('/images/gym-bg.webp')" }}
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.34) 0%, rgba(228, 228, 231, 0.20) 42%, rgba(39, 39, 46, 0.75) 82%, rgba(20, 20, 26, 0.92) 100%)',
+          }}
         />
 
         {/* Top Gym Header: Logo + Title + Streak + Close */}

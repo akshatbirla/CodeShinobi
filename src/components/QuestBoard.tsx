@@ -6,6 +6,7 @@ import {
   Code2,
   Search,
   Sparkles,
+  ScrollText,
 } from 'lucide-react';
 import { JAVA_TOPICS, STAGES } from '../data/javaCurriculum';
 import { DSA_TOPICS } from '../data/neetcode250';
@@ -114,11 +115,9 @@ export const QuestBoard = memo(function QuestBoard({ completedSet, onToggleTask,
       {/* Header + Search */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
-          <img
-            src="/images/icon-quest.webp"
-            alt=""
-            className="h-8 w-8 rounded-lg object-cover shadow-[0_0_10px_rgba(245,197,66,0.3)]"
-          />
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-black/50 text-amber-400">
+            <ScrollText className="h-4 w-4" />
+          </div>
           <div>
             <h2 className="font-display text-lg font-bold tracking-wide text-amber-300">
               Quest Sheet

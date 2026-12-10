@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from 'react';
-import { Flame, Trophy, CalendarCheck2, RotateCcw } from 'lucide-react';
+import { Flame, Trophy, CalendarCheck2, RotateCcw, PieChart } from 'lucide-react';
 import { TOTAL_ALL_TASKS, TOTAL_DSA_TASKS, TOTAL_JAVA_TASKS } from '../utils/xp';
 
 interface ProgressRingsProps {
@@ -104,11 +104,9 @@ export function ProgressRingsCard({
     <div className="glass-panel flex flex-1 flex-col justify-center rounded-2xl p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <img
-            src="/images/icon-progress.webp"
-            alt=""
-            className="h-7 w-7 rounded-lg object-cover shadow-[0_0_10px_rgba(245,197,66,0.3)]"
-          />
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-black/50 text-amber-400">
+            <PieChart className="h-4 w-4" />
+          </div>
           <h2 className="font-display text-base font-bold tracking-wide text-amber-300">
             Progress Rings
           </h2>
@@ -176,11 +174,9 @@ export function DailyStreakCard({
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
           )}
-          <img
-            src="/images/icon-streak.webp"
-            alt=""
-            className="h-7 w-7 rounded-lg object-cover shadow-[0_0_10px_rgba(245,197,66,0.3)]"
-          />
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-black/50 text-amber-400">
+            <Flame className="h-4 w-4" fill="currentColor" />
+          </div>
           <h2 className="font-display text-base font-bold tracking-wide text-amber-300">
             Daily Streak
           </h2>

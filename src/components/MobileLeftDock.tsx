@@ -1,3 +1,5 @@
+import { Flame, PieChart, ScrollText } from 'lucide-react';
+
 interface MobileLeftDockProps {
   onOpenQuest: () => void;
   onOpenProgress: () => void;
@@ -19,14 +21,9 @@ export function MobileLeftDock({
         onClick={onOpenQuest}
         aria-label="Open Quest Sheet"
         title="Quest Sheet"
-        className="animate-float-bob glass-panel flex h-12 w-12 cursor-pointer items-center justify-center rounded-2xl border border-amber-500/45 p-1.5 shadow-lg transition active:scale-95"
-        style={{ animationDelay: '0s' }}
+        className="glass-panel flex h-12 w-12 cursor-pointer items-center justify-center rounded-2xl border border-amber-500/45 text-amber-300 shadow-lg transition hover:border-amber-400 active:scale-95"
       >
-        <img
-          src="/images/icon-quest.webp"
-          alt="Quest Sheet"
-          className="h-full w-full rounded-xl object-cover"
-        />
+        <ScrollText className="h-5 w-5" />
       </button>
 
       <button
@@ -34,14 +31,9 @@ export function MobileLeftDock({
         onClick={onOpenProgress}
         aria-label="Open Progress Rings"
         title="Progress Rings"
-        className="animate-float-bob glass-panel flex h-12 w-12 cursor-pointer items-center justify-center rounded-2xl border border-red-500/45 p-1.5 shadow-lg transition active:scale-95"
-        style={{ animationDelay: '0.2s' }}
+        className="glass-panel flex h-12 w-12 cursor-pointer items-center justify-center rounded-2xl border border-amber-500/45 text-amber-300 shadow-lg transition hover:border-amber-400 active:scale-95"
       >
-        <img
-          src="/images/icon-progress.webp"
-          alt="Progress Rings"
-          className="h-full w-full rounded-xl object-cover"
-        />
+        <PieChart className="h-5 w-5" />
       </button>
 
       <button
@@ -49,14 +41,9 @@ export function MobileLeftDock({
         onClick={onOpenStreak}
         aria-label="Open Daily Streak"
         title="Daily Streak"
-        className="animate-float-bob glass-panel flex h-12 w-12 cursor-pointer items-center justify-center rounded-2xl border border-amber-500/45 p-1.5 shadow-lg transition active:scale-95"
-        style={{ animationDelay: '0.4s' }}
+        className="glass-panel flex h-12 w-12 cursor-pointer items-center justify-center rounded-2xl border border-amber-500/45 text-amber-400 shadow-lg transition hover:border-amber-300 active:scale-95"
       >
-        <img
-          src="/images/icon-streak.webp"
-          alt="Daily Streak"
-          className="h-full w-full rounded-xl object-cover"
-        />
+        <Flame className="h-5 w-5" fill="currentColor" />
       </button>
     </nav>
   );

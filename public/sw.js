@@ -1,4 +1,4 @@
-const APP_CACHE = 'codeshinobi-app-v7';
+const APP_CACHE = 'codeshinobi-app-v8';
 const MEDIA_CACHE = 'codeshinobi-media';
 
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png'];
